@@ -8,3 +8,7 @@ playwright-report/
 *.log
 ~$*.docx
 .~lock.*
+
+.vscode/
+.vs/
+Backend/test-db.mjs

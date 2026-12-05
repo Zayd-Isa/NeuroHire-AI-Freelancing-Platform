@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -6,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { sql, databaseConfig } from "./db.mjs";
 import { hashPassword, verifyPassword } from "./password.mjs";
+import { clientRouter, clientAuthRouter } from "./client-project-routes.mjs";
+
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const port = Number(process.env.PORT || 3000);
@@ -112,6 +115,9 @@ app.post("/api/session", loginLimiter, async (req, res) => {
   res.setHeader("Set-Cookie", cookie(raw, sessionAge / 1000));
   res.json({ role });
 });
+// Public registration route (does not require an existing login session)
+app.use("/api/client", clientAuthRouter({ pool, sql }));
+
 
 app.use("/api", (req, res, next) => {
   if (!req.session)
@@ -154,6 +160,10 @@ const validID = (value) =>
   Number(value) > 0 &&
   Number(value) <= 2147483647;
 const fail = (status, message) => Object.assign(new Error(message), { status });
+
+// Protected workspace routes (requires logged-in Client session & CSRF token)
+app.use("/api/client", clientRouter({ pool, sql }));
+
 
 app.get("/api/workspace", async (req, res) => {
   const result = await scoped(req.session).query(`

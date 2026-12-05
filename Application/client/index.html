@@ -1,5 +1,225 @@
 <!doctype html>
-<html lang="en">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#152840"><title>Client portal · NeuroHire AI</title><link rel="stylesheet" href="../../Shared/styles.css"></head>
-  <body><div class="page"><header><a class="brand" href="../"><img src="../../Shared/neurohire-mark.svg" alt=""><span class="brand-name">NeuroHire <span>AI</span></span></a></header><main><p class="eyebrow">Client portal</p><h1>Client workspace</h1><p class="coming-soon">Coming soon. This portal has its own route and reserved sign-in path.</p><p class="muted">Client profiles and project features will be added by the module owner.</p><a href="login/" class="back-link">Client sign-in path</a><br><a href="../" class="back-link">Back to portal selection</a></main><footer>NeuroHire AI · Client area</footer></div></body>
+<html>
+
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#152840">
+    <meta name="description" content="Manage your NeuroHire AI client profile and projects.">
+
+    <title>Client Workspace · NeuroHire AI</title>
+
+    <link rel="stylesheet" href="../../Shared/styles.css">
+    <link rel="stylesheet" href="css/client.css">
+  </head>
+
+
+  <body>
+    <div class="clientPage">
+
+      <header class="clientHeader">
+        <a class="brand" href="../">
+          <img src="../../Shared/neurohire-mark.svg" alt="">
+          <span class="brand-name">NeuroHire <span>AI</span></span>
+        </a>
+
+        <div class="signout">
+          <span id="welcomeName" class="welcome-name">Client workspace</span>
+          <button id="logoutButton" class="button button-outline" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <main class="clientMain">
+        
+        <section class="welcome">
+          <div>
+            <p class="eyebrow">CLIENT PORTAL</p>
+            <h1>Your workspace</h1>
+            <p class="muted">Manage your company details and find the right person for your next project.</p>
+          </div>
+        </section>
+
+        <div 
+          id="msg" 
+          class="message" 
+          role="status" 
+          aria-live="polite" 
+          hidden
+        ></div>
+
+        <section class="boxes" aria-label="Project overview">
+          <article class="box">
+            <span class="boxText">Total projects</span>
+            <strong id="totalProjects">—</strong>
+            <span class="boxText">Projects posted by you</span>
+          </article>
+
+          <article class="box">
+            <span class="boxText">Open projects</span>
+            <strong id="openProjects">—</strong>
+            <span class="boxText">Accepting proposals</span>
+          </article>
+
+          <article class="box">
+            <span class="stat-label">Completed</span>
+            <strong id="completedProjects">—</strong>
+            <span class="boxText">Successfully completed</span>
+          </article>
+        </section>
+
+        <nav class="NaviButtons">
+          <button class="NaviButton active" type="button" data-panel="projectsPanel" >My projects</button>
+          <button class="NaviButton" type="button" data-panel="createPanel" >Post a project</button>
+          <button class="NaviButton" type="button" data-panel="profilePanel" >My profile</button>
+        </nav>
+        
+
+        <section id="projectsPanel" class="NaviPanel active" aria-labelledby="projectsHeading">
+          <div class="section-heading">
+            <div>
+              <h2 id="projectsHeading">Your projects</h2>
+              <p class="muted">Review the projects you have posted and update projects that are still open.</p>
+            </div>
+            <button class="button button-primary" id="newProjectButton" type="button"> Add New project</button>
+          </div>
+
+          <div class="filter-row">
+            <label class="sr-only" for="projectSearch">Search projects</label>
+            <input id="projectSearch" type="search" placeholder="Search your projects…">
+            <label class="sr-only" for="statusFilter">Filter by status</label>
+            <select id="statusFilter">
+              <option value="all">All statuses</option>
+              <option>Open</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+              <option>Cancelled</option>
+            </select>
+          </div>
+          <div id="projectsList" class="projects-list"><div class="empty-state">No projects yett</div></div>
+        </section>
+
+
+        <section id="createPanel" class="NaviPanel" aria-labelledby="createHeading" hidden>
+          <div class="section-heading">
+            <div>
+              <h2 id="createHeading">Post an AI project</h2>
+              <p class="muted">Describe the work clearly so suitable freelancers can understand your requirements.</p>
+            </div>
+          </div>
+
+          <div id="projectFormMessage" class="message" role="status" aria-live="polite" hidden></div>
+
+          <form id="projectForm" class="form-card">
+            <input type="hidden" id="editingProjectId">
+            <div class="form-grid">
+              <div class="field field-wide">
+                <label for="projectTitle">Project title <span>*</span></label>
+                <input id="projectTitle" name="title" maxlength="150" required placeholder="e.g. AI-powered customer support chatbot">
+              </div>
+
+              <div class="field field-wide">
+                <label for="projectDescription">Project description <span>*</span></label>
+                <textarea id="projectDescription" name="description" rows="5" required placeholder="Explain the problem, expected outcome, key tasks and deliverables…"></textarea>
+              </div>
+
+              <div class="field">
+                <label for="projectScope">Project size <span>*</span></label>
+                <select id="projectScope" name="scope" required><option value="Small">Small</option>
+                  <option value="Medium" selected>Medium</option><option value="Large">Large</option>
+                </select>
+              </div>
+              
+              <div class="field">
+                <label for="projectBudget">Budget (LKR) <span>*</span></label>
+                <input id="projectBudget" name="budget" type="number" min="0.01" step="0.01" required placeholder="150000">
+              </div>
+
+              <div class="field">
+                <label for="projectDuration">Estimated duration (weeks) <span>*</span></label>
+                <input id="projectDuration" name="durationWeeks" type="number" min="1" step="1" value="4" required>
+              </div>
+
+              <div class="field">
+                <label for="projectDeadline">Deadline</label>
+                <input id="projectDeadline" name="deadlineDate" type="date">
+              </div>
+            </div>
+
+            <fieldset class="skills-fieldset">
+              <legend>Required AI skills <span>*</span></legend>
+              <p class="muted small">Choose one or more skills and set the level you expect.</p>
+              <div id="skillsOptions" class="skills-options">
+                <p class="muted">Loading available skills…</p>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button class="button button-outline" id="cancelEdit" type="button" hidden>Cancel editing</button>
+              <button class="button button-primary" id="saveProject" type="submit">Publish project</button>
+            </div>
+          </form>
+        </section>
+
+
+        <section id="profilePanel" class="NaviPanel" aria-labelledby="profileHeading" hidden>
+          <div class="section-heading">
+            <div>
+              <h2 id="profileHeading">Client profile</h2>
+              <p class="muted">Keep your organisation information up to date.</p>
+            </div>
+          </div>
+
+          <div id="profileMessage" class="message" role="status" aria-live="polite" hidden></div>
+
+          <form id="profileForm" class="form-card">
+            <div class="form-grid">
+              <div class="field">
+                <label for="fullName">Full name <span>*</span></label>
+                <input id="fullName" maxlength="100" required>
+              </div>
+              <div class="field">
+                <label for="email">Email address</label>
+                <input id="email" type="email" readonly>
+              </div>
+              <div class="field">
+                <label for="companyName">Company / organisation</label>
+                <input id="companyName" maxlength="100">
+              </div>
+              <div class="field">
+                <label for="industry">Industry</label>
+                <input id="industry" maxlength="80" placeholder="e.g. Education, Healthcare">
+              </div>
+              <div class="field">
+                <label for="country">Country <span>*</span></label>
+                <input id="country" maxlength="60" required>
+              </div>
+              <div class="field">
+                <label for="contactNumber">Contact number</label>
+                <input id="contactNumber" maxlength="30" type="tel">
+              </div>
+              <div class="field field-wide">
+                <label for="billingAddress">Billing address</label>
+                <textarea id="billingAddress" maxlength="255" rows="3"></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions"><button class="button button-primary" type="submit">Save profile</button></div>
+
+          </form>
+        </section>
+
+      </main>
+
+      <footer class="client-footer">
+        NeuroHire AI · Client workspace
+      </footer>
+      
+    </div>
+    
+    <script src="js/projects.js" defer></script>
+    <script src="js/client.js" defer></script>
+
+  </body>
+
 </html>
