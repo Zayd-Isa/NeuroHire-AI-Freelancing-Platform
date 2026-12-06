@@ -67,3 +67,4 @@ CREATE TABLE ProjectMilestones (
         REFERENCES ProjectAssignments(AssignmentID) ON DELETE CASCADE
 );
 GO
+

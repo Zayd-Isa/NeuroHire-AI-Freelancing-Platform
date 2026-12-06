@@ -1,5 +1,134 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#152840"><title>Proposals &amp; assignments · NeuroHire AI</title><link rel="stylesheet" href="../../Shared/styles.css"></head>
-  <body><div class="page"><header><a class="brand" href="../"><img src="../../Shared/neurohire-mark.svg" alt=""><span class="brand-name">NeuroHire <span>AI</span></span></a></header><main><p class="eyebrow">Proposals &amp; assignments</p><h1>Proposal workspace</h1><p class="coming-soon">Coming soon. This module has a separate route reserved for the team’s proposal and assignment work.</p><p class="muted">This module does not define a separate user role. Its access rules will be decided when the application is implemented.</p><a href="../" class="back-link">Back to portal selection</a></main><footer>NeuroHire AI · Proposal area</footer></div></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#152840">
+
+    <title>Proposals & Assignments | NeuroHire AI</title>
+
+    <link rel="stylesheet" href="../../Shared/styles.css">
+    <link rel="stylesheet" href="proposals.css">
+    <script src="proposals.js" defer></script>
+</head>
+
+<body>
+
+    <div class="page">
+
+        <!-- Header -->
+        <header class="workspace-header">
+
+            <a class="brand" href="../">
+                <img src="../../Shared/neurohire-mark.svg" alt="NeuroHire logo">
+                <span class="brand-name">
+                    NeuroHire <span>AI</span>
+                </span>
+            </a>
+
+            <a href="../" class="back-link">Back to Portal</a>
+
+        </header>
+
+
+        <!-- Main Workspace -->
+        <main class="proposal-workspace">
+
+            <section class="workspace-intro">
+
+                <p class="eyebrow">PROPOSAL & ASSIGNMENT MODULE</p>
+
+                <h1>Proposal Workspace</h1>
+
+                <p>
+                    Manage proposals, review applications,
+                    and keep track of your project assignments.
+                </p>
+
+            </section>
+
+
+            <!-- Workspace Navigation -->
+            <nav class="workspace-tabs" aria-label="Workspace sections">
+
+                <a href="#my-proposals" class="tab active">
+                    My Proposals
+                </a>
+
+                <a href="#received-proposals" class="tab">
+                    Received Proposals
+                </a>
+
+                <a href="#assignments" class="tab">
+                    Assignments
+                </a>
+
+            </nav>
+
+
+            <!-- My Proposals -->
+            <section id="my-proposals" class="workspace-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>My Proposals</h2>
+                        <p>Proposals you have submitted for projects.</p>
+                    </div>
+                </div>
+
+                <div class="empty-state">
+                    <h3>No proposals to display yet</h3>
+                    <p>Your submitted proposals will appear here.</p>
+                </div>
+
+            </section>
+
+
+            <!-- Received Proposals -->
+            <section id="received-proposals" class="workspace-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Received Proposals</h2>
+                        <p>Review applications submitted for your projects.</p>
+                    </div>
+                </div>
+
+                <div class="empty-state">
+                    <h3>No received proposals to display yet</h3>
+                    <p>Proposals submitted to your projects will appear here.</p>
+                </div>
+
+            </section>
+
+
+            <!-- Assignments -->
+            <section id="assignments" class="workspace-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Project Assignments</h2>
+                        <p>Track your accepted projects and their progress.</p>
+                    </div>
+                </div>
+
+                <div class="empty-state">
+                    <h3>No assignments to display yet</h3>
+                    <p>Your active and completed assignments will appear here.</p>
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <footer>
+            NeuroHire AI · Proposal & Assignment Workspace
+        </footer>
+
+    </div>
+
+</body>
 </html>
+
