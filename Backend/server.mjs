@@ -6,10 +6,16 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { sql, databaseConfig } from "./db.mjs";
 import { hashPassword, verifyPassword } from "./password.mjs";
+import { createAdminRouter } from "./adminRoutes.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const port = Number(process.env.PORT || 3000);
 const origin = process.env.APP_ORIGIN || `http://127.0.0.1:${port}`;
+const allowedOrigins = new Set([origin]);
+if (origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`) {
+  allowedOrigins.add(`http://127.0.0.1:${port}`);
+  allowedOrigins.add(`http://localhost:${port}`);
+}
 const feeBps = Number(process.env.PLATFORM_FEE_BPS || 1000);
 if (!Number.isInteger(feeBps) || feeBps < 0 || feeBps > 9999)
   throw new Error("Invalid PLATFORM_FEE_BPS.");
@@ -48,10 +54,10 @@ app.use(
 );
 app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  if (!["GET", "HEAD"].includes(req.method) && req.get("origin") !== origin)
+  if (!["GET", "HEAD"].includes(req.method) && !allowedOrigins.has(req.get("origin")))
     return res
       .status(403)
-      .json({ error: "This request must come from the payment workspace." });
+      .json({ error: "This request must come from the application origin." });
   const raw = (req.headers.cookie || "")
     .split(";")
     .map((s) => s.trim())
@@ -86,11 +92,29 @@ app.post("/api/session", loginLimiter, async (req, res) => {
     return res
       .status(400)
       .json({ error: "Enter your role, email, and password." });
-  const result = await pool
-    .request()
-    .input("Role", sql.VarChar(20), role)
-    .input("Email", sql.VarChar(100), email.trim().toLowerCase())
-    .execute("dbo.usp_PaymentLoginAccount");
+  let result;
+  if (role === "Admin") {
+    try {
+      result = await pool
+        .request()
+        .input("Email", sql.VarChar(100), email.trim().toLowerCase())
+        .execute("dbo.usp_AdminLoginAccount");
+    } catch (err) {
+      const sqlErrNum = err.number ?? err.originalError?.info?.number;
+      if (sqlErrNum !== 2812) throw err;
+      result = await pool
+        .request()
+        .input("Role", sql.VarChar(20), role)
+        .input("Email", sql.VarChar(100), email.trim().toLowerCase())
+        .execute("dbo.usp_PaymentLoginAccount");
+    }
+  } else {
+    result = await pool
+      .request()
+      .input("Role", sql.VarChar(20), role)
+      .input("Email", sql.VarChar(100), email.trim().toLowerCase())
+      .execute("dbo.usp_PaymentLoginAccount");
+  }
   const account = result.recordset?.[0];
   const hash = account?.Password?.startsWith("scrypt$")
     ? account.Password
@@ -105,12 +129,13 @@ app.post("/api/session", loginLimiter, async (req, res) => {
   sessions.set(digest(raw), {
     id: account.AccountID,
     role,
+    adminRole: account.AdminRole || null,
     name: account.FullName,
     csrf: token(),
     expires: Date.now() + sessionAge,
   });
   res.setHeader("Set-Cookie", cookie(raw, sessionAge / 1000));
-  res.json({ role });
+  res.json({ role, adminRole: account.AdminRole || null });
 });
 
 app.use("/api", (req, res, next) => {
@@ -126,10 +151,11 @@ app.use("/api", (req, res, next) => {
   next();
 });
 app.get("/api/session", (req, res) => {
-  const { id, role, name, csrf } = req.session;
+  const { id, role, adminRole, name, csrf } = req.session;
   res.json({
     id,
     role,
+    ...(adminRole ? { adminRole } : {}),
     name,
     csrf,
     feeBps,
@@ -297,6 +323,8 @@ app.post("/api/reviews", async (req, res) => {
   res.status(201).json({ created: true });
 });
 
+app.use("/api/admin", createAdminRouter(pool));
+
 app.use("/api", (req, res) =>
   res.status(404).json({ error: "Endpoint not found." }),
 );
@@ -320,7 +348,7 @@ app.use((err, req, res, next) => {
     err.status && err.status < 500
       ? err.message
       : "The request could not be completed. Please try again.";
-  if (number >= 51300 && number <= 51499) {
+  if (number >= 51300 && number <= 51599) {
     status = 409;
     message = err.message;
   }

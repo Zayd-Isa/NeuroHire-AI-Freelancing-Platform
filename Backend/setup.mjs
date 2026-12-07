@@ -52,6 +52,7 @@ if (!exists.recordset[0].ID) {
 }
 await apply("08_payment_review_module.sql");
 await apply("09_payment_web_support.sql");
+await apply("10_admin_module_support.sql");
 
 const accountPath = path.join(root, "Backend/preview-accounts.txt");
 let accounts;
@@ -209,7 +210,9 @@ END;`);
 await pool.request()
   .query(`IF USER_ID(N'neurohire_payment_app') IS NULL CREATE USER neurohire_payment_app FOR LOGIN neurohire_payment_app;
 IF IS_ROLEMEMBER(N'NeuroHirePaymentReviewAppRole', N'neurohire_payment_app') <> 1
- ALTER ROLE NeuroHirePaymentReviewAppRole ADD MEMBER neurohire_payment_app;`);
+ ALTER ROLE NeuroHirePaymentReviewAppRole ADD MEMBER neurohire_payment_app;
+IF DATABASE_PRINCIPAL_ID(N'NeuroHireAdminAppRole') IS NOT NULL AND IS_ROLEMEMBER(N'NeuroHireAdminAppRole', N'neurohire_payment_app') <> 1
+ ALTER ROLE NeuroHireAdminAppRole ADD MEMBER neurohire_payment_app;`);
 const verify = await new sql.ConnectionPool(
   databaseConfig({
     database: "NeuroLanceHubDB",
