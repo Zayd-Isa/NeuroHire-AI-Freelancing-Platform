@@ -9,7 +9,9 @@
   "scripts": {
     "start": "node --env-file=Backend/.env Backend/server.mjs",
     "db:prepare": "node --env-file=Backend/.env.setup Backend/setup.mjs",
+    "db:seed-admin": "node --env-file=Backend/.env Backend/seed-admin.mjs",
     "test:api": "node --env-file=Backend/.env Backend/tests/api.mjs",
+    "test:admin": "node --env-file=Backend/.env Backend/tests/admin.mjs",
     "test:ui": "node --env-file=Backend/.env Backend/tests/browser.mjs"
   },
   "dependencies": {
