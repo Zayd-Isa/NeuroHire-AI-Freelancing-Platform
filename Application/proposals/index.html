@@ -1,5 +1,387 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#152840"><title>Proposals &amp; assignments · NeuroHire AI</title><link rel="stylesheet" href="../../Shared/styles.css"></head>
-  <body><div class="page"><header><a class="brand" href="../"><img src="../../Shared/neurohire-mark.svg" alt=""><span class="brand-name">NeuroHire <span>AI</span></span></a></header><main><p class="eyebrow">Proposals &amp; assignments</p><h1>Proposal workspace</h1><p class="coming-soon">Coming soon. This module has a separate route reserved for the team’s proposal and assignment work.</p><p class="muted">This module does not define a separate user role. Its access rules will be decided when the application is implemented.</p><a href="../" class="back-link">Back to portal selection</a></main><footer>NeuroHire AI · Proposal area</footer></div></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal & Assignment Workspace | NeuroHire</title>
+
+    <link rel="stylesheet" href="../../Shared/styles.css">
+    <link rel="stylesheet" href="proposal.css">
+
+    <script src="proposals.js" defer></script>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <img
+                src="../../Shared/neurohire-mark.svg"
+                alt="NeuroHire logo"
+                class="brand-icon"
+            >
+            <span>NeuroHire</span>
+        </div>
+
+        <div class="user-area">
+            <span id="userName">Loading...</span>
+            <span id="userRole" class="role-badge"></span>
+
+            <button
+                id="logoutBtn"
+                class="logout-btn"
+                type="button"
+            >
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <p class="eyebrow">NEUROHIRE WORKSPACE</p>
+
+            <h1 id="pageTitle">
+                Proposal & Assignment Workspace
+            </h1>
+
+            <p id="pageDescription">
+                Manage projects, proposals and assignments.
+            </p>
+        </section>
+
+        <div
+            id="message"
+            class="message"
+            role="status"
+            aria-live="polite"
+            hidden
+        ></div>
+
+
+        <section id="freelancerWorkspace" hidden>
+
+
+            <nav class="tabs" aria-label="Freelancer workspace">
+
+                <button
+                    class="tab active"
+                    data-target="browseSection"
+                    type="button"
+                >
+                    Browse Projects
+                </button>
+
+                <button
+                    class="tab"
+                    data-target="myProposalsSection"
+                    type="button"
+                >
+                    My Proposals
+                </button>
+
+                <button
+                    class="tab"
+                    data-target="freelancerAssignmentsSection"
+                    type="button"
+                >
+                    My Assignments
+                </button>
+
+            </nav>
+
+            <section
+                id="browseSection"
+                class="workspace-section"
+            >
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Available Projects</h2>
+
+                        <p>
+                            Find projects and submit proposals to clients.
+                        </p>
+                    </div>
+
+                    <button
+                        id="refreshProjects"
+                        class="secondary-btn"
+                        type="button"
+                    >
+                        Refresh
+                    </button>
+                </div>
+
+                <div
+                    id="projectsList"
+                    class="card-grid"
+                >
+                    <p class="loading">Loading projects...</p>
+                </div>
+
+            </section>
+
+            <section
+                id="myProposalsSection"
+                class="workspace-section"
+                hidden
+            >
+
+                <div class="section-heading">
+                    <div>
+                        <h2>My Proposals</h2>
+
+                        <p>
+                            Track the proposals you have submitted.
+                        </p>
+                    </div>
+
+                    <button
+                        id="refreshMyProposals"
+                        class="secondary-btn"
+                        type="button"
+                    >
+                        Refresh
+                    </button>
+                </div>
+
+                <div
+                    id="myProposalsList"
+                    class="card-grid"
+                ></div>
+
+            </section>
+
+            <section
+                id="freelancerAssignmentsSection"
+                class="workspace-section"
+                hidden
+            >
+
+                <div class="section-heading">
+                    <div>
+                        <h2>My Assignments</h2>
+
+                        <p>
+                            View projects assigned to you.
+                        </p>
+                    </div>
+
+                    <button
+                        id="refreshFreelancerAssignments"
+                        class="secondary-btn"
+                        type="button"
+                    >
+                        Refresh
+                    </button>
+                </div>
+
+                <div
+                    id="freelancerAssignmentsList"
+                    class="card-grid"
+                ></div>
+
+            </section>
+
+        </section>
+
+
+        <section id="clientWorkspace" hidden>
+
+            <nav class="tabs" aria-label="Client workspace">
+
+                <button
+                    class="tab active"
+                    data-target="receivedSection"
+                    type="button"
+                >
+                    Received Proposals
+                </button>
+
+                <button
+                    class="tab"
+                    data-target="clientAssignmentsSection"
+                    type="button"
+                >
+                    Assignments
+                </button>
+
+            </nav>
+
+            <section
+                id="receivedSection"
+                class="workspace-section"
+            >
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Received Proposals</h2>
+
+                        <p>
+                            Review proposals submitted for your projects.
+                        </p>
+                    </div>
+
+                    <button
+                        id="refreshReceived"
+                        class="secondary-btn"
+                        type="button"
+                    >
+                        Refresh
+                    </button>
+                </div>
+
+                <div
+                    id="receivedProposalsList"
+                    class="card-grid"
+                ></div>
+
+            </section>
+
+
+            <section
+                id="clientAssignmentsSection"
+                class="workspace-section"
+                hidden
+            >
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Assignments</h2>
+
+                        <p>
+                            View the freelancers assigned to your projects.
+                        </p>
+                    </div>
+
+                    <button
+                        id="refreshClientAssignments"
+                        class="secondary-btn"
+                        type="button"
+                    >
+                        Refresh
+                    </button>
+                </div>
+
+                <div
+                    id="clientAssignmentsList"
+                    class="card-grid"
+                ></div>
+
+            </section>
+
+        </section>
+
+
+        <section
+            id="accessMessage"
+            class="empty-state"
+            hidden
+        >
+
+            <h2>Unable to load your workspace</h2>
+
+            <p id="accessMessageText">
+                Please sign in again.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <div
+        id="proposalModal"
+        class="modal"
+        hidden
+    >
+
+        <div
+            class="modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalProjectTitle"
+        >
+
+            <button
+                id="closeModal"
+                class="modal-close"
+                type="button"
+                aria-label="Close"
+            >
+                &times;
+            </button>
+
+
+            <p class="eyebrow">
+                SUBMIT YOUR APPLICATION
+            </p>
+
+            <h2 id="modalProjectTitle">
+                Submit Proposal
+            </h2>
+
+
+            <form id="proposalForm">
+
+                <input
+                    type="hidden"
+                    id="projectId"
+                >
+
+                <label for="coverLetter">
+                    Cover Letter
+                </label>
+
+                <textarea
+                    id="coverLetter"
+                    minlength="20"
+                    required
+                    placeholder="Explain why you are suitable for this project..."
+                ></textarea>
+
+                <label for="bidAmount">
+                    Your Bid Amount (LKR)
+                </label>
+
+                <input
+                    type="number"
+                    id="bidAmount"
+                    min="0.01"
+                    step="0.01"
+                    required
+                    placeholder="Enter your proposed amount"
+                >
+
+                <label for="estimatedDays">
+                    Estimated Completion Time (Days)
+                </label>
+
+                <input
+                    type="number"
+                    id="estimatedDays"
+                    min="1"
+                    step="1"
+                    required
+                    placeholder="Enter number of days"
+                >
+
+                <button
+                    type="submit"
+                    id="submitProposalBtn"
+                    class="primary-btn"
+                >
+                    Submit Proposal
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
 </html>
