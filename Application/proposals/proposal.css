@@ -1,299 +1,466 @@
-
-.proposal-workspace {
-    max-width: 1100px;
-    margin: 50px auto;
-    padding: 0 24px;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-.workspace-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.workspace-intro {
-    margin-bottom: 35px;
-}
-
-.workspace-intro h1 {
-    margin: 10px 0;
-    font-size: 2.3rem;
-    color: #152840;
-}
-
-.workspace-intro p {
-    color: #64748b;
-}
-
-.eyebrow {
-    color: #2563eb !important;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    font-size: 0.8rem;
-}
-
-.welcome-message {
-    font-weight: 600;
-}
-
-.workspace-tabs {
-    display: flex;
-    gap: 25px;
-    border-bottom: 1px solid #dce3eb;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-}
-
-.tab {
-    text-decoration: none;
-    color: #64748b;
-    padding: 12px 4px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.tab:hover {
-    color: #2563eb;
-}
-
-.workspace-section {
-    margin-bottom: 45px;
-}
-
-.workspace-section[hidden],
-.workspace-tabs [hidden] {
+[hidden] {
     display: none !important;
 }
 
-.workspace-section h2 {
-    color: #152840;
-    margin-bottom: 6px;
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+    color: #202638;
+    line-height: 1.6;
 }
 
-.workspace-section > p {
-    color: #64748b;
-    margin-bottom: 20px;
+.topbar {
+    min-height: 70px;
+    
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 6%;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    display: block;
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.role-badge {
+    background: #dbeafe;
+    color: #1e40af;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.logout-btn {
+    background: transparent;
+    color: #1e40af;
+    border: 1px solid #93a4ca;
+    padding: 8px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #263b70;
+}
+
+.container {
+    max-width: 1150px;
+    margin: 40px auto;
+    padding: 0 22px 50px;
+}
+
+.welcome {
+    margin-bottom: 28px;
+}
+
+.eyebrow {
+    color: #5268b8;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 7px;
+}
+
+.welcome h1 {
+    font-size: 30px;
+    color: #172554;
+    margin-bottom: 7px;
+}
+
+.welcome p {
+    color: #697386;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #dce2ed;
+    margin-bottom: 28px;
+}
+
+.tab {
+    background: transparent;
+    color: #667085;
+    border: none;
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+}
+
+.tab:hover {
+    color: #304eaa;
+}
+
+.tab.active {
+    color: #304eaa;
+    border-bottom-color: #304eaa;
+}
+
+.workspace-section {
+    margin-bottom: 35px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    color: #172554;
+    font-size: 23px;
+}
+
+.section-heading p {
+    color: #788194;
+    font-size: 14px;
 }
 
 .card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 22px;
-    margin-top: 20px;
+    gap: 20px;
 }
 
-.workspace-card {
+.project-card,
+.proposal-card,
+.assignment-card {
     background: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 24px;
-    box-shadow: 0 5px 18px rgba(21, 40, 64, 0.06);
+    border: 1px solid #e5e9f1;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 4px 14px rgba(20, 35, 70, 0.04);
     min-width: 0;
-    transition: 0.2s ease;
 }
 
-.workspace-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(21, 40, 64, 0.1);
-}
-
-.workspace-card h3 {
-    color: #152840;
-    margin: 14px 0;
+.project-card h3,
+.proposal-card h3,
+.assignment-card h3 {
+    color: #172554;
+    font-size: 18px;
+    margin: 12px 0;
     overflow-wrap: anywhere;
 }
 
-.workspace-card p {
-    color: #64748b;
-    line-height: 1.6;
+.project-card p,
+.proposal-card p {
+    color: #697386;
+    font-size: 14px;
+    margin-bottom: 15px;
     overflow-wrap: anywhere;
 }
 
 .card-top {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
-    gap: 10px;
 }
 
-.status-badge {
+.status {
     display: inline-block;
-    padding: 6px 11px;
+    padding: 5px 11px;
     border-radius: 20px;
-    font-size: 0.75rem;
+    font-size: 11px;
     font-weight: 700;
-    background: #e2e8f0;
-    color: #334155;
+    text-transform: capitalize;
+}
+
+.status-success {
+    color: #087443;
+    background: #d9fbe8;
+}
+
+.status-danger {
+    color: #b42318;
+    background: #fee4e2;
 }
 
 .status-pending {
-    background: #fef3c7;
-    color: #92400e;
+    color: #9a6700;
+    background: #fff2cc;
 }
 
-.status-accepted,
-.status-completed {
-    background: #dcfce7;
-    color: #166534;
+.details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 18px 0;
+    font-size: 13px;
+    color: #606b80;
+    overflow-wrap: anywhere;
 }
 
-.status-rejected,
-.status-cancelled,
-.status-terminated {
-    background: #fee2e2;
-    color: #991b1b;
+.details strong {
+    color: #303b50;
 }
 
-.status-active,
-.status-in-progress {
-    background: #dbeafe;
-    color: #1e40af;
-}
-
-.detail-list {
-    border-top: 1px solid #e2e8f0;
-    margin-top: 18px;
-    padding-top: 12px;
-}
-
-.detail-list p {
-    font-size: 0.9rem;
-    margin: 9px 0;
-}
-
-.detail-list strong {
-    color: #152840;
-}
-
-.primary-button,
-.danger-button {
+.primary-btn,
+.secondary-btn,
+.accept-btn,
+.reject-btn {
     border: none;
-    border-radius: 8px;
+    border-radius: 7px;
     padding: 11px 17px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
-    margin-top: 16px;
+    transition: 0.2s ease;
 }
 
-.primary-button {
-    background: #2563eb;
+.primary-btn {
+    background: #304eaa;
     color: white;
+    width: 100%;
 }
 
-.danger-button {
-    background: #dc2626;
-    color: white;
+.primary-btn:hover {
+    background: #223c8c;
 }
 
-.primary-button:hover,
-.danger-button:hover {
-    opacity: 0.85;
-}
-
-button:disabled {
-    opacity: 0.5;
+.primary-btn:disabled {
+    opacity: 0.6;
     cursor: not-allowed;
 }
 
-.card-actions {
+.secondary-btn {
+    background: #e9eefb;
+    color: #304eaa;
+}
+
+.secondary-btn:hover {
+    background: #dce5fa;
+}
+
+.accept-btn {
+    background: #16834a;
+    color: white;
+    flex: 1;
+}
+
+.accept-btn:hover {
+    background: #106b3b;
+}
+
+.reject-btn {
+    background: #fee4e2;
+    color: #b42318;
+    flex: 1;
+}
+
+.reject-btn:hover {
+    background: #fecdca;
+}
+
+.action-buttons {
     display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
 }
 
-.proposal-form {
-    border-top: 1px solid #e2e8f0;
-    margin-top: 20px;
-    padding-top: 18px;
-}
-
-.proposal-form[hidden] {
-    display: none;
-}
-
-.proposal-form label {
-    display: block;
-    margin: 13px 0 6px;
-    font-weight: 600;
-    color: #334155;
-}
-
-.proposal-form input,
-.proposal-form textarea {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 11px;
-    border: 1px solid #cbd5e1;
+.cover-letter {
+    background: #f7f8fc;
+    padding: 13px;
     border-radius: 8px;
-    font: inherit;
+    margin-top: 15px;
 }
 
-.proposal-form textarea {
-    min-height: 110px;
-    resize: vertical;
+.cover-letter strong {
+    color: #303b50;
+    font-size: 13px;
 }
 
-.proposal-form input:focus,
-.proposal-form textarea:focus {
-    outline: 2px solid #93c5fd;
-    border-color: #2563eb;
+.cover-letter p {
+    margin: 7px 0 0;
 }
 
-.form-message {
-    font-size: 0.9rem;
-    margin-top: 12px;
-}
-
-.success-message {
-    color: #15803d !important;
-}
-
-.error-message {
-    color: #dc2626 !important;
-}
-
+.empty-card,
 .empty-state {
-    padding: 35px 20px;
-    text-align: center;
-    border: 1px dashed #cbd5e1;
-    border-radius: 12px;
-    color: #64748b;
     background: white;
+    border: 1px dashed #cbd3e1;
+    border-radius: 12px;
+    padding: 35px;
+    text-align: center;
+    color: #788194;
     grid-column: 1 / -1;
 }
 
-.error-state {
-    color: #b91c1c;
-    background: #fef2f2;
-    border-color: #fecaca;
+.empty-card h3,
+.empty-state h2 {
+    color: #303b50;
+    margin-bottom: 8px;
 }
 
-footer {
-    text-align: center;
-    padding: 25px 15px;
-    color: #64748b;
-    font-size: 0.9rem;
+.loading {
+    color: #697386;
+    padding: 20px;
+    grid-column: 1 / -1;
 }
 
-@media (max-width: 600px) {
-    .proposal-workspace {
-        margin: 30px auto;
-        padding: 0 16px;
+.message {
+    padding: 13px 17px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.message.success {
+    color: #087443;
+    background: #d9fbe8;
+}
+
+.message.error {
+    color: #b42318;
+    background: #fee4e2;
+}
+
+.message.info {
+    color: #1e40af;
+    background: #dbeafe;
+}
+
+/* Proposal Modal */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(12, 22, 47, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 530px;
+    padding: 30px;
+    border-radius: 14px;
+    position: relative;
+    margin: auto;
+}
+
+.modal-content h2 {
+    color: #172554;
+    margin-bottom: 22px;
+    padding-right: 25px;
+}
+
+.modal-close {
+    position: absolute;
+    right: 20px;
+    top: 13px;
+    background: transparent;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #667085;
+}
+
+#proposalForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#proposalForm label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #303b50;
+    margin-top: 8px;
+}
+
+#proposalForm input,
+#proposalForm textarea {
+    width: 100%;
+    border: 1px solid #d5dbe6;
+    border-radius: 7px;
+    padding: 12px;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+#proposalForm input:focus,
+#proposalForm textarea:focus {
+    border-color: #304eaa;
+    box-shadow: 0 0 0 3px rgba(48, 78, 170, 0.1);
+}
+
+#proposalForm textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+#proposalForm button {
+    margin-top: 15px;
+}
+
+@media (max-width: 650px) {
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
-    .workspace-intro h1 {
-        font-size: 1.8rem;
+    .container {
+        margin-top: 25px;
+        padding: 0 15px 35px;
     }
 
-    .workspace-tabs {
-        gap: 15px;
+    .welcome h1 {
+        font-size: 25px;
     }
 
-    .card-grid {
-        grid-template-columns: 1fr;
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
-    .workspace-card {
-        padding: 18px;
+    .tabs {
+        gap: 0;
+    }
+
+    .tab {
+        padding: 12px 10px;
+        font-size: 12px;
+    }
+
+    .modal-content {
+        padding: 25px 18px;
     }
 }

@@ -1,394 +1,497 @@
 const API_BASE = "/api";
 let currentUser = null;
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
+
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
+    return String(value ?? "").replace(/[&<>"']/g, (character) => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;"
-    })[char]);
+    })[character]);
 }
-function formatMoney(value) {
-    const amount = Number(value);
-    return Number.isFinite(amount)
-        ? `Rs. ${amount.toLocaleString("en-LK")}`
-        : "Not specified";
+
+function getValue(object, ...keys) {
+    for (const key of keys) {
+        if (object && object[key] !== undefined && object[key] !== null) {
+            return object[key];
+        }
+    }
+    return "";
 }
+
+function money(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "Not specified";
+    return new Intl.NumberFormat("en-LK", {
+        style: "currency",
+        currency: "LKR",
+        maximumFractionDigits: 2
+    }).format(number);
+}
+
 function formatDate(value) {
     if (!value) return "Not specified";
     const date = new Date(value);
-    return Number.isNaN(date.getTime())
-        ? escapeHTML(value)
-        : date.toLocaleDateString();
+    if (Number.isNaN(date.getTime())) return escapeHTML(value);
+    return date.toLocaleDateString();
 }
-function showMessage(id, message, error = false) {
-    $(id).innerHTML = `
-        <div class="empty-state ${error ? "error-state" : ""}">
-            ${escapeHTML(message)}
-        </div>`;
-}
-async function getCurrentUser() {
-    const response = await fetch(`${API_BASE}/session`, {
-        credentials: "same-origin"
-    });
 
-    if (!response.ok) {
-        throw new Error("Please sign in again.");
+function showMessage(message, type = "info") {
+    const element = $("message");
+    element.textContent = message;
+    element.className = `message ${type}`;
+    element.hidden = false;
+
+    if (type !== "error") {
+        window.setTimeout(() => {
+            element.hidden = true;
+        }, 4500);
     }
-
-    return response.json();
 }
+
+function showEmpty(containerId, message) {
+    $(containerId).innerHTML = `
+        <div class="empty-card">
+            <h3>Nothing to display yet</h3>
+            <p>${escapeHTML(message)}</p>
+        </div>
+    `;
+}
+
 async function fetchAPI(endpoint, options = {}) {
-    const headers = { ...(options.headers || {}) };
+    const headers = {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(options.headers || {})
+    };
+    const method = (options.method || "GET").toUpperCase();
 
-    if (options.body) {
-        headers["Content-Type"] = "application/json";
-    }
-
-    if (options.method && options.method !== "GET" && currentUser?.csrf) {
+    if (method !== "GET" && currentUser?.csrf) {
         headers["X-CSRF-Token"] = currentUser.csrf;
     }
 
     const response = await fetch(`${API_BASE}${endpoint}`, {
-        credentials: "same-origin",
         ...options,
-        headers
+        method,
+        headers,
+        credentials: "same-origin"
     });
 
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(data.error || "Unable to complete the request.");
+    const responseText = await response.text();
+    let data = {};
+    try {
+        data = responseText ? JSON.parse(responseText) : {};
+    } catch {
+        data = { message: responseText };
     }
 
+    if (!response.ok) {
+        throw new Error(
+            data.message || data.error || `Request failed (${response.status})`
+        );
+    }
     return data;
 }
 
-function statusBadge(status) {
-    const value = String(status || "Unknown");
-    const cssClass = value.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+function getArray(data, ...keys) {
+    if (Array.isArray(data)) return data;
+    for (const key of keys) {
+        if (Array.isArray(data?.[key])) return data[key];
+    }
+    return [];
+}
 
-    return `<span class="status-badge status-${cssClass}">
-        ${escapeHTML(value)}
-    </span>`;
+function statusClass(status) {
+    const normalized = String(status || "Pending").toLowerCase();
+    if (["accepted", "active", "completed"].includes(normalized)) return "status-success";
+    if (["rejected", "cancelled", "withdrawn"].includes(normalized)) return "status-danger";
+    return "status-pending";
 }
 
 
-function setupWorkspaceTabs(role) {
-    const freelancer = role === "Freelancer";
-    const client = role === "Client";
-
-    $("browse-projects").hidden = !freelancer;
-    $("browse-tab").hidden = !freelancer;
-
-    $("my-proposals").hidden = !freelancer;
-    $("my-tab").hidden = !freelancer;
-
-    $("received-proposals").hidden = !client;
-    $("received-tab").hidden = !client;
-
-    $("assignments").hidden = !(freelancer || client);
-    $("assignments-tab").hidden = !(freelancer || client);
+function setupWorkspaceTabs(workspaceId) {
+    const workspace = $(workspaceId);
+    workspace.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+            workspace.querySelectorAll(".tab").forEach((button) => {
+                button.classList.remove("active");
+            });
+            workspace.querySelectorAll(".workspace-section").forEach((section) => {
+                section.hidden = true;
+            });
+            tab.classList.add("active");
+            const target = $(tab.dataset.target);
+            if (target) target.hidden = false;
+        });
+    });
 }
-async function loadAvailableProjects() {
-    try {
-        const projects = await fetchAPI("/proposals/projects");
 
-        if (!Array.isArray(projects) || projects.length === 0) {
-            showMessage("projects-container", "No available projects found.");
-            return;
-        }
+function initializeRoleWorkspace() {
+    const role = currentUser.role;
+    $("userName").textContent = currentUser.name || "User";
+    $("userRole").textContent = role;
 
-        $("projects-container").innerHTML = projects.map(project => `
-            <article class="workspace-card">
-                <div class="card-top">
-                    ${statusBadge(project.ProjectStatus)}
-                </div>
-
-                <h3>${escapeHTML(project.Title)}</h3>
-                <p>${escapeHTML(project.Description)}</p>
-
-                <div class="detail-list">
-                    <p><strong>Budget:</strong> ${formatMoney(project.Budget)}</p>
-                    <p><strong>Scope:</strong> ${escapeHTML(project.Scope)}</p>
-                    <p><strong>Duration:</strong> ${escapeHTML(project.DurationWeeks)} weeks</p>
-                    <p><strong>Deadline:</strong> ${formatDate(project.DeadlineDate)}</p>
-                </div>
-
-                <button class="primary-button"
-                    data-action="toggle-form"
-                    data-id="${escapeHTML(project.ProjectID)}">
-                    Submit Proposal
-                </button>
-
-                <form class="proposal-form"
-                    data-project-id="${escapeHTML(project.ProjectID)}"
-                    hidden>
-
-                    <label>Cover Letter</label>
-                    <textarea name="coverLetter" minlength="20" required></textarea>
-
-                    <label>Bid Amount (Rs.)</label>
-                    <input type="number" name="bidAmount"
-                        min="0.01" step="0.01" required>
-
-                    <label>Estimated Days</label>
-                    <input type="number" name="estimatedDays"
-                        min="1" step="1" required>
-
-                    <button class="primary-button" type="submit">
-                        Send Proposal
-                    </button>
-
-                    <p class="form-message" aria-live="polite"></p>
-                </form>
-            </article>
-        `).join("");
-
-    } catch (error) {
-        showMessage("projects-container", error.message, true);
+    if (role === "Freelancer") {
+        $("freelancerWorkspace").hidden = false;
+        $("pageTitle").textContent = "Freelancer Workspace";
+        $("pageDescription").textContent =
+            "Discover projects, submit proposals and manage your assignments.";
+        setupWorkspaceTabs("freelancerWorkspace");
+        loadProjects();
+        loadMyProposals();
+        loadAssignments("freelancerAssignmentsList");
+    } else if (role === "Client") {
+        $("clientWorkspace").hidden = false;
+        $("pageTitle").textContent = "Client Workspace";
+        $("pageDescription").textContent =
+            "Review freelancer proposals and manage your assignments.";
+        setupWorkspaceTabs("clientWorkspace");
+        loadReceivedProposals();
+        loadAssignments("clientAssignmentsList");
+    } else {
+        throw new Error("Your account does not have access to this workspace.");
     }
 }
-async function loadMyProposals() {
-    try {
-        const proposals = await fetchAPI("/proposals/my");
 
-        if (!Array.isArray(proposals) || proposals.length === 0) {
-            showMessage("my-proposals-container",
-                "You have not submitted any proposals yet.");
+
+async function loadProjects() {
+    const container = $("projectsList");
+    container.innerHTML = `<p class="loading">Loading available projects...</p>`;
+
+    try {
+        const data = await fetchAPI("/proposals/projects");
+        const projects = getArray(data, "projects", "data");
+
+        if (!projects.length) {
+            showEmpty("projectsList", "There are currently no available projects.");
             return;
         }
 
-        $("my-proposals-container").innerHTML = proposals.map(item => `
-            <article class="workspace-card">
-                <div class="card-top">
-                    ${statusBadge(item.ProposalStatus)}
-                </div>
+        container.innerHTML = projects.map((project) => {
+            const id = getValue(project, "ProjectID", "projectId", "id");
+            const title = getValue(project, "Title", "ProjectTitle", "title");
+            const description = getValue(project, "Description", "description");
+            const budget = getValue(project, "Budget", "budget");
+            const duration = getValue(project, "DurationWeeks", "durationWeeks");
+            const deadline = getValue(project, "DeadlineDate", "deadlineDate");
 
-                <h3>${escapeHTML(item.ProjectTitle)}</h3>
-                <p>${escapeHTML(item.CoverLetter)}</p>
-
-                <div class="detail-list">
-                    <p><strong>Bid:</strong> ${formatMoney(item.BidAmount)}</p>
-                    <p><strong>Estimated Days:</strong> ${escapeHTML(item.EstimatedDays)}</p>
-                    <p><strong>Submitted:</strong> ${formatDate(item.SubmittedAt)}</p>
-                </div>
-            </article>
-        `).join("");
-
-    } catch (error) {
-        showMessage("my-proposals-container", error.message, true);
-    }
-}
-async function loadReceivedProposals() {
-    try {
-        const proposals = await fetchAPI("/proposals/received");
-
-        if (!Array.isArray(proposals) || proposals.length === 0) {
-            showMessage("received-proposals-container",
-                "No proposals have been received yet.");
-            return;
-        }
-
-        $("received-proposals-container").innerHTML = proposals.map(item => `
-            <article class="workspace-card">
-                <div class="card-top">
-                    ${statusBadge(item.ProposalStatus)}
-                </div>
-
-                <h3>${escapeHTML(item.ProjectTitle)}</h3>
-
-                <p><strong>Freelancer:</strong>
-                    ${escapeHTML(item.FreelancerName)}
-                </p>
-
-                <p>${escapeHTML(item.CoverLetter)}</p>
-
-                <div class="detail-list">
-                    <p><strong>Bid:</strong> ${formatMoney(item.BidAmount)}</p>
-                    <p><strong>Estimated Days:</strong> ${escapeHTML(item.EstimatedDays)}</p>
-                    <p><strong>Submitted:</strong> ${formatDate(item.SubmittedAt)}</p>
-                </div>
-
-                ${item.ProposalStatus === "Pending" ? `
-                    <div class="card-actions">
-                        <button class="primary-button"
-                            data-action="accept"
-                            data-id="${escapeHTML(item.ProposalID)}">
-                            Accept
-                        </button>
-
-                        <button class="danger-button"
-                            data-action="reject"
-                            data-id="${escapeHTML(item.ProposalID)}">
-                            Reject
-                        </button>
+            return `
+                <article class="project-card">
+                    <div class="card-top">
+                        <span class="status status-success">Open Project</span>
                     </div>
-                ` : ""}
-            </article>
-        `).join("");
-
+                    <h3>${escapeHTML(title || "Untitled Project")}</h3>
+                    <p>${escapeHTML(description || "No description provided.")}</p>
+                    <div class="details">
+                        <span><strong>Budget:</strong> ${money(budget)}</span>
+                        <span><strong>Duration:</strong>
+                            ${duration ? `${escapeHTML(duration)} weeks` : "Not specified"}
+                        </span>
+                        <span><strong>Deadline:</strong> ${formatDate(deadline)}</span>
+                    </div>
+                    <button type="button"
+                        class="primary-btn"
+                        data-submit-project="${escapeHTML(id)}"
+                        data-project-title="${escapeHTML(title)}">
+                        Submit Proposal
+                    </button>
+                </article>
+            `;
+        }).join("");
     } catch (error) {
-        showMessage("received-proposals-container", error.message, true);
+        showEmpty("projectsList", error.message);
     }
 }
-async function loadAssignments() {
-    try {
-        const assignments = await fetchAPI("/assignments");
 
-        if (!Array.isArray(assignments) || assignments.length === 0) {
-            showMessage("assignments-container",
-                "You do not have any project assignments yet.");
-            return;
-        }
 
-        $("assignments-container").innerHTML = assignments.map(item => `
-            <article class="workspace-card">
-                <div class="card-top">
-                    ${statusBadge(item.AssignmentStatus)}
-                </div>
-
-                <h3>${escapeHTML(item.ProjectTitle)}</h3>
-
-                <div class="detail-list">
-                    <p><strong>Client:</strong> ${escapeHTML(item.ClientName)}</p>
-                    <p><strong>Freelancer:</strong> ${escapeHTML(item.FreelancerName)}</p>
-                    <p><strong>Agreed Price:</strong> ${formatMoney(item.AgreedPrice)}</p>
-                    <p><strong>Start:</strong> ${formatDate(item.StartDate)}</p>
-                    <p><strong>Expected Completion:</strong> ${formatDate(item.ExpectedCompletionDate)}</p>
-                    <p><strong>Actual Completion:</strong> ${formatDate(item.ActualCompletionDate)}</p>
-                </div>
-            </article>
-        `).join("");
-
-    } catch (error) {
-        showMessage("assignments-container", error.message, true);
-    }
+function openProposalModal(projectId, projectTitle) {
+    $("proposalForm").reset();
+    $("projectId").value = projectId;
+    $("modalProjectTitle").textContent =
+        `Proposal for ${projectTitle || "Project"}`;
+    $("proposalModal").hidden = false;
+    $("coverLetter").focus();
 }
-async function submitProposal(form) {
-    const formData = new FormData(form);
-    const message = form.querySelector(".form-message");
-    const button = form.querySelector('[type="submit"]');
 
-    const payload = {
-        projectId: Number(form.dataset.projectId),
-        coverLetter: formData.get("coverLetter").trim(),
-        bidAmount: Number(formData.get("bidAmount")),
-        estimatedDays: Number(formData.get("estimatedDays"))
-    };
+function closeProposalModal() {
+    $("proposalModal").hidden = true;
+}
 
+async function submitProposal(event) {
+    event.preventDefault();
+
+    const projectId = Number($("projectId").value);
+    const coverLetter = $("coverLetter").value.trim();
+    const bidAmount = Number($("bidAmount").value);
+    const estimatedDays = Number($("estimatedDays").value);
+
+    if (!projectId || coverLetter.length < 20 ||
+        !Number.isFinite(bidAmount) || bidAmount <= 0 ||
+        !Number.isInteger(estimatedDays) || estimatedDays <= 0) {
+        showMessage("Please enter valid proposal details.", "error");
+        return;
+    }
+
+    const button = $("submitProposalBtn");
     button.disabled = true;
-    message.textContent = "Submitting...";
+    button.textContent = "Submitting...";
 
     try {
         await fetchAPI("/proposals", {
             method: "POST",
-            body: JSON.stringify(payload)
+            body: JSON.stringify({
+                projectId,
+                coverLetter,
+                bidAmount,
+                estimatedDays
+            })
         });
 
-        message.textContent = "Proposal submitted successfully!";
-        message.className = "form-message success-message";
-
-        form.reset();
-
-        await loadAvailableProjects();
+        closeProposalModal();
+        showMessage("Your proposal has been submitted successfully!", "success");
+        await loadProjects();
         await loadMyProposals();
-
     } catch (error) {
-        message.textContent = error.message;
-        message.className = "form-message error-message";
+        showMessage(error.message, "error");
     } finally {
         button.disabled = false;
+        button.textContent = "Submit Proposal";
     }
 }
-async function handleProposalAction(id, action) {
-    const verb = action === "accept" ? "accept" : "reject";
 
-    if (!confirm(`Are you sure you want to ${verb} this proposal?`)) {
-        return;
-    }
+
+async function loadMyProposals() {
+    const container = $("myProposalsList");
+    container.innerHTML = `<p class="loading">Loading your proposals...</p>`;
 
     try {
-        await fetchAPI(`/proposals/${id}/${action}`, {
+        const data = await fetchAPI("/proposals/my");
+        const proposals = getArray(data, "proposals", "data");
+
+        if (!proposals.length) {
+            showEmpty("myProposalsList", "You have not submitted any proposals yet.");
+            return;
+        }
+
+        container.innerHTML = proposals.map((proposal) => {
+            const title = getValue(proposal, "ProjectTitle", "Title", "projectTitle");
+            const bid = getValue(proposal, "BidAmount", "bidAmount");
+            const days = getValue(proposal, "EstimatedDays", "estimatedDays");
+            const status = getValue(proposal, "ProposalStatus", "status") || "Pending";
+            const date = getValue(proposal, "SubmittedAt", "submittedAt");
+            const letter = getValue(proposal, "CoverLetter", "coverLetter");
+
+            return `
+                <article class="proposal-card">
+                    <div class="card-top">
+                        <span class="status ${statusClass(status)}">${escapeHTML(status)}</span>
+                    </div>
+                    <h3>${escapeHTML(title || "Project")}</h3>
+                    <div class="details">
+                        <span><strong>Your Bid:</strong> ${money(bid)}</span>
+                        <span><strong>Estimated Days:</strong> ${escapeHTML(days || "Not specified")}</span>
+                        <span><strong>Submitted:</strong> ${formatDate(date)}</span>
+                    </div>
+                    <p>${escapeHTML(letter)}</p>
+                </article>
+            `;
+        }).join("");
+    } catch (error) {
+        showEmpty("myProposalsList", error.message);
+    }
+}
+
+
+async function loadReceivedProposals() {
+    const container = $("receivedProposalsList");
+    container.innerHTML = `<p class="loading">Loading received proposals...</p>`;
+
+    try {
+        const data = await fetchAPI("/proposals/received");
+        const proposals = getArray(data, "proposals", "data");
+
+        if (!proposals.length) {
+            showEmpty("receivedProposalsList", "You have not received any proposals yet.");
+            return;
+        }
+
+        container.innerHTML = proposals.map((proposal) => {
+            const id = getValue(proposal, "ProposalID", "proposalId", "id");
+            const title = getValue(proposal, "ProjectTitle", "Title", "projectTitle");
+            const freelancer = getValue(
+                proposal, "FreelancerName", "FullName", "freelancerName"
+            );
+            const bid = getValue(proposal, "BidAmount", "bidAmount");
+            const days = getValue(proposal, "EstimatedDays", "estimatedDays");
+            const status = getValue(proposal, "ProposalStatus", "status") || "Pending";
+            const letter = getValue(proposal, "CoverLetter", "coverLetter");
+            const canRespond = String(status).toLowerCase() === "pending";
+
+            return `
+                <article class="proposal-card">
+                    <div class="card-top">
+                        <span class="status ${statusClass(status)}">${escapeHTML(status)}</span>
+                    </div>
+                    <h3>${escapeHTML(title || "Project")}</h3>
+                    <div class="details">
+                        <span><strong>Freelancer:</strong> ${escapeHTML(freelancer || "Freelancer")}</span>
+                        <span><strong>Bid:</strong> ${money(bid)}</span>
+                        <span><strong>Estimated Days:</strong> ${escapeHTML(days || "Not specified")}</span>
+                    </div>
+                    <div class="cover-letter">
+                        <strong>Cover Letter</strong>
+                        <p>${escapeHTML(letter || "No cover letter provided.")}</p>
+                    </div>
+                    ${canRespond ? `
+                        <div class="action-buttons">
+                            <button class="accept-btn" data-accept="${escapeHTML(id)}">Accept</button>
+                            <button class="reject-btn" data-reject="${escapeHTML(id)}">Reject</button>
+                        </div>
+                    ` : ""}
+                </article>
+            `;
+        }).join("");
+    } catch (error) {
+        showEmpty("receivedProposalsList", error.message);
+    }
+}
+
+
+async function respondToProposal(proposalId, action) {
+    const actionText = action === "accept" ? "accept" : "reject";
+    if (!confirm(`Are you sure you want to ${actionText} this proposal?`)) return;
+
+    try {
+        await fetchAPI(`/proposals/${encodeURIComponent(proposalId)}/${action}`, {
             method: "POST",
             body: JSON.stringify({})
         });
 
-        alert(`Proposal ${verb}ed successfully.`);
-
+        showMessage(
+            action === "accept"
+                ? "Proposal accepted. The assignment has been created."
+                : "Proposal rejected successfully.",
+            "success"
+        );
         await loadReceivedProposals();
-        await loadAssignments();
-
+        await loadAssignments("clientAssignmentsList");
     } catch (error) {
-        alert(error.message);
+        showMessage(error.message, "error");
     }
 }
-document.addEventListener("click", async event => {
-    const button = event.target.closest("[data-action]");
-    if (!button) return;
 
-    const action = button.dataset.action;
-    const id = button.dataset.id;
 
-    if (action === "toggle-form") {
-        const form = button.closest(".workspace-card")
-            .querySelector(".proposal-form");
+async function loadAssignments(containerId) {
+    const container = $(containerId);
+    container.innerHTML = `<p class="loading">Loading assignments...</p>`;
 
-        form.hidden = !form.hidden;
-        button.textContent = form.hidden
-            ? "Submit Proposal"
-            : "Close Form";
+    try {
+        const data = await fetchAPI("/assignments");
+        const assignments = getArray(data, "assignments", "data");
+
+        if (!assignments.length) {
+            showEmpty(containerId, "There are no assignments to display yet.");
+            return;
+        }
+
+        container.innerHTML = assignments.map((assignment) => {
+            const title = getValue(assignment, "ProjectTitle", "Title", "projectTitle");
+            const freelancer = getValue(assignment, "FreelancerName", "freelancerName");
+            const client = getValue(assignment, "ClientName", "clientName");
+            const price = getValue(assignment, "AgreedPrice", "agreedPrice");
+            const status = getValue(assignment, "AssignmentStatus", "status") || "Active";
+            const startDate = getValue(assignment, "StartDate", "startDate");
+            const expectedDate = getValue(
+                assignment, "ExpectedCompletionDate", "expectedCompletionDate"
+            );
+
+            return `
+                <article class="assignment-card">
+                    <div class="card-top">
+                        <span class="status ${statusClass(status)}">${escapeHTML(status)}</span>
+                    </div>
+                    <h3>${escapeHTML(title || "Project Assignment")}</h3>
+                    <div class="details">
+                        ${currentUser.role === "Freelancer"
+                            ? `<span><strong>Client:</strong> ${escapeHTML(client || "Client")}</span>`
+                            : `<span><strong>Freelancer:</strong> ${escapeHTML(freelancer || "Freelancer")}</span>`}
+                        <span><strong>Agreed Price:</strong> ${money(price)}</span>
+                        <span><strong>Start Date:</strong> ${formatDate(startDate)}</span>
+                        <span><strong>Expected Completion:</strong> ${formatDate(expectedDate)}</span>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    } catch (error) {
+        showEmpty(containerId, error.message);
     }
+}
 
-    if (action === "accept" || action === "reject") {
-        button.disabled = true;
-        await handleProposalAction(id, action);
-        button.disabled = false;
+
+async function logout() {
+    try {
+        await fetchAPI("/session", { method: "DELETE" });
+    } catch (error) {
+        console.error("Logout error:", error);
     }
-});
+    window.location.href = "../";
+}
 
-document.addEventListener("submit", async event => {
-    if (!event.target.matches(".proposal-form")) return;
 
-    event.preventDefault();
-    await submitProposal(event.target);
-});
 async function initializeWorkspace() {
     try {
-        currentUser = await getCurrentUser();
-
-        console.log("Logged in as:", currentUser.name);
-        console.log("Role:", currentUser.role);
-
-        setupWorkspaceTabs(currentUser.role);
-
-        if (currentUser.role === "Freelancer") {
-            await loadAvailableProjects();
-            await loadMyProposals();
+        currentUser = await fetchAPI("/session");
+        if (!currentUser || !currentUser.role) {
+            throw new Error("Your session has expired. Please sign in again.");
         }
-
-        if (currentUser.role === "Client") {
-            await loadReceivedProposals();
-        }
-
-        if (currentUser.role === "Client" ||
-            currentUser.role === "Freelancer") {
-            await loadAssignments();
-        }
-
+        initializeRoleWorkspace();
     } catch (error) {
-        console.error("Workspace initialization error:", error);
-
-        document.querySelector(".proposal-workspace").innerHTML = `
-            <div class="empty-state error-state">
-                ${escapeHTML(error.message)}
-                <p>Please sign in again.</p>
-            </div>
-        `;
+        $("freelancerWorkspace").hidden = true;
+        $("clientWorkspace").hidden = true;
+        $("accessMessage").hidden = false;
+        $("accessMessageText").textContent = error.message;
     }
 }
 
-document.addEventListener("DOMContentLoaded", initializeWorkspace);
 
+document.addEventListener("DOMContentLoaded", () => {
+    $("proposalForm").addEventListener("submit", submitProposal);
+    $("closeModal").addEventListener("click", closeProposalModal);
+
+    $("proposalModal").addEventListener("click", (event) => {
+        if (event.target === $("proposalModal")) closeProposalModal();
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !$("proposalModal").hidden) {
+            closeProposalModal();
+        }
+    });
+
+    $("projectsList").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-submit-project]");
+        if (!button) return;
+        openProposalModal(button.dataset.submitProject, button.dataset.projectTitle);
+    });
+
+    $("receivedProposalsList").addEventListener("click", (event) => {
+        const acceptButton = event.target.closest("[data-accept]");
+        const rejectButton = event.target.closest("[data-reject]");
+        if (acceptButton) respondToProposal(acceptButton.dataset.accept, "accept");
+        if (rejectButton) respondToProposal(rejectButton.dataset.reject, "reject");
+    });
+
+    $("refreshProjects").addEventListener("click", loadProjects);
+    $("refreshMyProposals").addEventListener("click", loadMyProposals);
+    $("refreshReceived").addEventListener("click", loadReceivedProposals);
+    $("refreshFreelancerAssignments").addEventListener("click", () => {
+        loadAssignments("freelancerAssignmentsList");
+    });
+    $("refreshClientAssignments").addEventListener("click", () => {
+        loadAssignments("clientAssignmentsList");
+    });
+    $("logoutBtn").addEventListener("click", logout);
+
+    initializeWorkspace();
+});
