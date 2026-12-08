@@ -12,3 +12,4 @@ playwright-report/
 .vscode/
 .vs/
 Backend/test-db.mjs
+SQLQuery3.sql

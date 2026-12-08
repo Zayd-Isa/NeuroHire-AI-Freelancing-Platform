@@ -335,6 +335,146 @@ export function clientRouter({ pool, sql }) {
     }
   });
 
+
+
+
+
+
+    // 7. Delete an existing open project
+  router.delete("/projects/:id", async (req, res) => {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({ error: "Invalid project ID." });
+    }
+
+    const projectId = Number(req.params.id);
+    const transaction = new sql.Transaction(pool);
+    let transactionStarted = false;
+
+    try {
+      await transaction.begin();
+      transactionStarted = true;
+
+      // Verify ownership and status
+      const ownedResult = await new sql.Request(transaction)
+        .input("ProjectID", sql.Int, projectId)
+        .input("ClientID", sql.Int, req.session.id)
+        .query(`
+          SELECT ProjectStatus
+          FROM dbo.Projects
+          WHERE ProjectID = @ProjectID AND ClientID = @ClientID;
+        `);
+
+      if (ownedResult.recordset.length === 0) {
+        await transaction.rollback();
+        return res.status(404).json({ error: "Project was not found." });
+      }
+
+      if (ownedResult.recordset[0].ProjectStatus !== "Open") {
+        await transaction.rollback();
+        return res.status(400).json({ error: "Only open projects can be deleted." });
+      }
+
+      // Check if proposals already exist on this project
+      const proposalCheck = await new sql.Request(transaction)
+        .input("ProjectID", sql.Int, projectId)
+        .query("SELECT COUNT(*) AS Total FROM dbo.Proposals WHERE ProjectID = @ProjectID;");
+
+      if (proposalCheck.recordset[0].Total > 0) {
+        await transaction.rollback();
+        return res.status(400).json({ error: "Cannot delete a project that already has proposals." });
+      }
+
+      // Delete child requirements first, then the project
+      await new sql.Request(transaction)
+        .input("ProjectID", sql.Int, projectId)
+        .query("DELETE FROM dbo.ProjectRequirements WHERE ProjectID = @ProjectID;");
+
+      await new sql.Request(transaction)
+        .input("ProjectID", sql.Int, projectId)
+        .input("ClientID", sql.Int, req.session.id)
+        .query("DELETE FROM dbo.Projects WHERE ProjectID = @ProjectID AND ClientID = @ClientID;");
+
+      await transaction.commit();
+      return res.json({ message: "Project deleted successfully." });
+    } catch (error) {
+      if (transactionStarted) {
+        await transaction.rollback().catch(() => {});
+      }
+      console.error("Delete project error:", error);
+      return res.status(500).json({ error: error.message || "Could not delete project." });
+    }
+  });
+
+
+    // 7. Delete an existing open project
+  router.delete("/projects/:id", async (req, res) => {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({ error: "Invalid project ID." });
+    }
+
+    const projectId = Number(req.params.id);
+    const transaction = new sql.Transaction(pool);
+    let transactionStarted = false;
+
+    try {
+      await transaction.begin();
+      transactionStarted = true;
+
+      // Verify ownership and status
+      const ownedResult = await new sql.Request(transaction)
+        .input("ProjectID", sql.Int, projectId)
+        .input("ClientID", sql.Int, req.session.id)
+        .query(`
+          SELECT ProjectStatus
+          FROM dbo.Projects
+          WHERE ProjectID = @ProjectID AND ClientID = @ClientID;
+        `);
+
+      if (ownedResult.recordset.length === 0) {
+        await transaction.rollback();
+        return res.status(404).json({ error: "Project was not found." });
+      }
+
+      if (ownedResult.recordset[0].ProjectStatus !== "Open") {
+        await transaction.rollback();
+        return res.status(400).json({ error: "Only open projects can be deleted." });
+      }
+
+      // Check if proposals already exist on this project
+      const proposalCheck = await new sql.Request(transaction)
+        .input("ProjectID", sql.Int, projectId)
+        .query("SELECT COUNT(*) AS Total FROM dbo.Proposals WHERE ProjectID = @ProjectID;");
+
+      if (proposalCheck.recordset[0].Total > 0) {
+        await transaction.rollback();
+        return res.status(400).json({ error: "Cannot delete a project that already has proposals." });
+      }
+
+      // Delete child requirements first, then the project
+      await new sql.Request(transaction)
+        .input("ProjectID", sql.Int, projectId)
+        .query("DELETE FROM dbo.ProjectRequirements WHERE ProjectID = @ProjectID;");
+
+      await new sql.Request(transaction)
+        .input("ProjectID", sql.Int, projectId)
+        .input("ClientID", sql.Int, req.session.id)
+        .query("DELETE FROM dbo.Projects WHERE ProjectID = @ProjectID AND ClientID = @ClientID;");
+
+      await transaction.commit();
+      return res.json({ message: "Project deleted successfully." });
+    } catch (error) {
+      if (transactionStarted) {
+        await transaction.rollback().catch(() => {});
+      }
+      console.error("Delete project error:", error);
+      return res.status(500).json({ error: error.message || "Could not delete project." });
+    }
+  });
+
+
+  
+
+
   return router;
 }
 

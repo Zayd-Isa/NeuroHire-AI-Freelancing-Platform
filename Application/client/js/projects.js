@@ -225,7 +225,16 @@ function renderProjects(items) {
         editProject(project.ProjectID);
       });
 
-      actionsRow.append(editBtn);
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "button button-danger";
+      deleteBtn.textContent = "Delete project";
+      deleteBtn.addEventListener("click", function () {
+        deleteClientProject(project.ProjectID, project.Title);
+      });
+      
+
+      actionsRow.append(editBtn, deleteBtn);
       card.append(actionsRow);
     }
 
@@ -299,6 +308,39 @@ function editProject(projectId) {
   //   showMessage("Editing project details. Please select the required skills before saving.", "success");
   // }
 }
+
+
+
+
+// Confirm and delete an open project
+async function deleteClientProject(projectId, projectTitle) {
+  const confirmed = window.confirm('Are you sure you want to delete "' + projectTitle + '"? This cannot be undone.');
+  if (!confirmed) return;
+
+  try {
+    await clientApi("/api/client/projects/" + projectId, {
+      method: "DELETE"
+    });
+
+    const freshProjects = await clientApi("/api/client/projects");
+    renderProjects(freshProjects);
+
+    if (typeof syncClientProjects === "function") {
+      syncClientProjects(freshProjects);
+    }
+
+    showStatusMessage("#pageMessage", "Project deleted successfully.", "success");
+  } catch (error) {
+    showStatusMessage("#pageMessage", error.message || "Failed to delete project.", "error");
+  }
+  window.location.reload()
+  
+}
+
+
+
+
+
 
 
 

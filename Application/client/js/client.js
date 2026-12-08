@@ -256,6 +256,13 @@ function panelEvents() {
   if (logoutBtn) {
     logoutBtn.addEventListener("click", signout);
   }
+
+  const refreshBtn = getElement("#refresh");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", function () {
+      window.location.reload();
+    });
+  }
 }
 
 

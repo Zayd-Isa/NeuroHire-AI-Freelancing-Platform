@@ -760,7 +760,7 @@ app.use((err, req, res, next) => {
 });
 
 const server = app.listen(port, process.env.HOST || "127.0.0.1", () =>
-  console.log(`Payment workspace: ${origin}/Application/payments/`),
+  console.log(`Workspace Portal: ${origin}/Application/index.html`),
 );
 async function close() {
   server.close();

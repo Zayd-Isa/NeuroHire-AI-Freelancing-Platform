@@ -20,6 +20,32 @@ body {
   align-items: center;
 }
 
+.connection {
+  color: #32735c;
+  font-size: 0.8rem;
+}
+
+.heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+button.secondary {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #152840;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.secondary:hover {
+  background: #f1f5f9;
+}
+
 .signout{
   display: flex;
   align-items: center;
@@ -272,6 +298,19 @@ h3 {
 
 .project-actions {
   margin-top: 14px;
+  display: flex;
+  gap: 10px;
+}
+
+.button-danger {
+  background: #ffffff;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.button-danger:hover {
+  background: #fef2f2;
+  border-color: #dc2626;
 }
 
 .empty-state {
