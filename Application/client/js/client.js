@@ -6,7 +6,6 @@ function getElement(selector) {
   return document.querySelector(selector);
 }
 
-
 async function clientApi(url, options) {
   const fetchOptions = options || {};
   const headers = {};
@@ -256,6 +255,14 @@ function panelEvents() {
   if (logoutBtn) {
     logoutBtn.addEventListener("click", signout);
   }
+
+    const paymentsBtn = getElement("#paymentsButton");
+  if (paymentsBtn) {
+    paymentsBtn.addEventListener("click", function () {
+      window.location.href = "../payments/";
+    });
+  }
+
 
   const refreshBtn = getElement("#refresh");
   if (refreshBtn) {

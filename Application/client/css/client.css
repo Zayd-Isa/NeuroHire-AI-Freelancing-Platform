@@ -20,16 +20,6 @@ body {
   align-items: center;
 }
 
-.connection {
-  color: #32735c;
-  font-size: 0.8rem;
-}
-
-.heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
 button.secondary {
   padding: 8px 14px;
@@ -91,13 +81,12 @@ button.secondary:hover {
 
 .clientMain {
   width: 100%;
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 30px 20px;
-  flex: 1;
+  flex: 1;  
   box-sizing: border-box;
 }
-
 
 
 .welcome {
@@ -304,13 +293,13 @@ h3 {
 
 .button-danger {
   background: #ffffff;
-  color: #dc2626;
+  color: #c16464;
   border-color: #fecaca;
 }
 
 .button-danger:hover {
   background: #fef2f2;
-  border-color: #dc2626;
+  border-color: #bf7979;
 }
 
 .empty-state {
@@ -347,6 +336,7 @@ h3 {
 .field-wide {
   grid-column: 1 / -1;
 }
+
 
 .field label {
   font-size: 14px;

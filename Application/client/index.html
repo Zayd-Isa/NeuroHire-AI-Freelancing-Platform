@@ -28,6 +28,7 @@
         <div class="signout">
           <span id="welcomeName" class="welcome-name">Client workspace</span>
           <button id="logoutButton" class="button button-outline" type="button">Sign out</button>
+          <button id="refresh" class="secondary" type="button">Refresh</button>
         </div>
       </header>
 
@@ -39,9 +40,8 @@
             <h1>Your workspace</h1>
             <p class="muted">Manage your company details and find the right person for your next project.</p>
           </div>
-          <div class="heading-actions">
-            <span id="connection" class="connection">● Connected</span
-            ><button id="refresh" class="secondary" type="button">Refresh</button>
+          <div>
+            <button class="button button-primary" id="paymentsButton" type="button"> Manage Payments</button>
           </div>
         </section>
 
@@ -67,7 +67,7 @@
           </article>
 
           <article class="box">
-            <span class="stat-label">Completed</span>
+            <span class="boxText">Completed</span>
             <strong id="completedProjects">—</strong>
             <span class="boxText">Successfully completed</span>
           </article>
@@ -76,7 +76,7 @@
         <nav class="NaviButtons">
           <button class="NaviButton active" type="button" data-panel="projectsPanel" >My projects</button>
           <button class="NaviButton" type="button" data-panel="createPanel" >Post a project</button>
-          <button class="NaviButton" type="button" data-panel="profilePanel" >My profile</button>
+          <button class="NaviButton" type="button" data-panel="profilePanel" >My profile</button>          
         </nav>
         
 
@@ -87,6 +87,7 @@
               <p class="muted">Review the projects you have posted and update projects that are still open.</p>
             </div>
             <button class="button button-primary" id="newProjectButton" type="button"> Add New project</button>
+           
           </div>
 
           <div class="filter-row">

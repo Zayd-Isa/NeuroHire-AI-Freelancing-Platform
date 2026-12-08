@@ -1,4 +1,3 @@
-import "dotenv/config";
 import express from "express";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -8,7 +7,6 @@ import path from "node:path";
 import { sql, databaseConfig } from "./db.mjs";
 import { hashPassword, verifyPassword } from "./password.mjs";
 import { clientRouter, clientAuthRouter } from "./client-project-routes.mjs";
-
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const port = Number(process.env.PORT || 3000);
@@ -117,7 +115,6 @@ app.post("/api/session", loginLimiter, async (req, res) => {
 });
 // Public registration route (does not require an existing login session)
 app.use("/api/client", clientAuthRouter({ pool, sql }));
-
 
 app.use("/api", (req, res, next) => {
   if (!req.session)
@@ -576,7 +573,6 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 // Protected workspace routes (requires logged-in Client session & CSRF token)
 app.use("/api/client", clientRouter({ pool, sql }));
 
-
 app.get("/api/workspace", async (req, res) => {
   const result = await scoped(req.session).query(`
     SELECT * FROM dbo.vw_PaymentWorkspaceAssignments WHERE ${scope} ORDER BY AssignmentID DESC;
@@ -760,7 +756,7 @@ app.use((err, req, res, next) => {
 });
 
 const server = app.listen(port, process.env.HOST || "127.0.0.1", () =>
-  console.log(`Workspace Portal: ${origin}/Application/index.html`),
+  console.log(`Payment workspace: ${origin}/Application/index.html`),
 );
 async function close() {
   server.close();

@@ -217,6 +217,14 @@ function renderProjects(items) {
       const actionsRow = document.createElement("div");
       actionsRow.className = "project-actions";
 
+      const proposalsBtn = document.createElement("button");
+      proposalsBtn.type = "button";
+      proposalsBtn.className = "button button-outline";
+      proposalsBtn.textContent = "Proposals";
+      proposalsBtn.addEventListener("click", function () {
+        window.location.href = "../proposals/";
+      });
+
       const editBtn = document.createElement("button");
       editBtn.type = "button";
       editBtn.className = "button button-outline";
@@ -234,7 +242,7 @@ function renderProjects(items) {
       });
       
 
-      actionsRow.append(editBtn, deleteBtn);
+      actionsRow.append(proposalsBtn, editBtn, deleteBtn);
       card.append(actionsRow);
     }
 
@@ -302,17 +310,11 @@ function editProject(projectId) {
 
   const checkedCount = document.querySelectorAll(".skill-checkbox:checked").length;
   showMessage("Edit your project details", "success");
-  // if (checkedCount > 0) {
-  //   showMessage("Editing project details. Update fields or skills and click Save changes.", "success");
-  // } else {
-  //   showMessage("Editing project details. Please select the required skills before saving.", "success");
-  // }
+
 }
 
 
 
-
-// Confirm and delete an open project
 async function deleteClientProject(projectId, projectTitle) {
   const confirmed = window.confirm('Are you sure you want to delete "' + projectTitle + '"? This cannot be undone.');
   if (!confirmed) return;

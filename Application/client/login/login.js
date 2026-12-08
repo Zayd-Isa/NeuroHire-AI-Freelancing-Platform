@@ -12,7 +12,7 @@ function showAuthMsg(text, type) {
   if (!box) return;
 
   box.textContent = text;
-  box.className = "signin-message " + (type || "error");
+  box.className = "signinMsg " + (type || "error");
   box.hidden = false;
 }
 
@@ -72,7 +72,7 @@ function switchForms(mode) {
   const isRegister = mode === "register";
   hideAuthMsg();
 
-  const tabs = document.querySelectorAll(".auth-tab");
+  const tabs = document.querySelectorAll(".authTab");
   tabs.forEach(function (tab) {
     const active = tab.dataset.mode === mode;
     tab.classList.toggle("active", active);
@@ -206,7 +206,7 @@ async function registerSubmit(event) {
 function loginPage() {
   checkExistingSession();
 
-  const tabs = document.querySelectorAll(".auth-tab");
+  const tabs = document.querySelectorAll(".authTab");
   tabs.forEach(function (tab) {
     tab.addEventListener("click", function () {
       switchForms(tab.dataset.mode);
