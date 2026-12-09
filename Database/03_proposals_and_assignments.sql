@@ -1,12 +1,7 @@
--- Proposals & Project Assignment Module
--- PUSL2019 Coursework: AI Freelancing Platform
--- Database: NeuroLanceHubDB
-
 USE NeuroLanceHubDB;
 GO
 
--- Table: Proposals
--- Bids submitted by freelancers for posted projects
+
 CREATE TABLE Proposals (
     ProposalID INT IDENTITY(1,1) PRIMARY KEY,
     ProjectID INT NOT NULL,
@@ -26,8 +21,7 @@ CREATE TABLE Proposals (
 );
 GO
 
--- Table: ProjectAssignments
--- Binding contract created when a client accepts a freelancer's proposal
+
 CREATE TABLE ProjectAssignments (
     AssignmentID INT IDENTITY(1,1) PRIMARY KEY,
     ProjectID INT NOT NULL UNIQUE,
@@ -49,8 +43,7 @@ CREATE TABLE ProjectAssignments (
 );
 GO
 
--- Table: ProjectMilestones
--- Decomposes an active project assignment into structured stages/checkpoints
+
 CREATE TABLE ProjectMilestones (
     MilestoneID INT IDENTITY(1,1) PRIMARY KEY,
     AssignmentID INT NOT NULL,

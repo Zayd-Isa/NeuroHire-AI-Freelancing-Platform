@@ -1,12 +1,6 @@
--- Payments & Reviews Module
--- PUSL2019 Coursework: AI Freelancing Platform
--- Database: NeuroLanceHubDB
-
 USE NeuroLanceHubDB;
 GO
 
--- Table: Payments
--- Tracks escrow deposits, platform commissions, and freelancer payouts
 CREATE TABLE Payments (
     PaymentID INT IDENTITY(1,1) PRIMARY KEY,
     AssignmentID INT NOT NULL,
@@ -34,8 +28,7 @@ CREATE TABLE Payments (
 );
 GO
 
--- Table: Reviews
--- Bidirectional ratings and reviews between clients and freelancers
+
 CREATE TABLE Reviews (
     ReviewID INT IDENTITY(1,1) PRIMARY KEY,
     AssignmentID INT NOT NULL,

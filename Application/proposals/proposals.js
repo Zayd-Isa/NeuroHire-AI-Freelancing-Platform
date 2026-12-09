@@ -26,7 +26,7 @@ function money(value) {
     if (!Number.isFinite(number)) return "Not specified";
     return new Intl.NumberFormat("en-LK", {
         style: "currency",
-        currency: "LKR",
+        currency: "USD",
         maximumFractionDigits: 2
     }).format(number);
 }

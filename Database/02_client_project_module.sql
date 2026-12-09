@@ -1,12 +1,5 @@
--- Client & Project Management Module
--- PUSL2019 Coursework: AI Freelancing Platform
--- Database: NeuroLanceHubDB
-
 USE NeuroLanceHubDB;
 GO
-
--- Table: Clients
--- Stores organizations and individual clients who post AI projects
 CREATE TABLE Clients (
     ClientID INT IDENTITY(1,1) PRIMARY KEY,
     FullName VARCHAR(100) NOT NULL,
@@ -26,8 +19,6 @@ CREATE TABLE Clients (
 );
 GO
 
--- Table: Projects
--- AI projects posted by clients
 CREATE TABLE Projects (
     ProjectID INT IDENTITY(1,1) PRIMARY KEY,
     ClientID INT NOT NULL,
@@ -48,8 +39,8 @@ CREATE TABLE Projects (
 );
 GO
 
--- Table: ProjectRequirements
--- Linking table for Many-to-Many relationship between Projects and required AISkills
+
+
 CREATE TABLE ProjectRequirements (
     RequirementID INT IDENTITY(1,1) PRIMARY KEY,
     ProjectID INT NOT NULL,

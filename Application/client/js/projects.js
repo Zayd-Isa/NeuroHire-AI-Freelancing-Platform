@@ -195,7 +195,7 @@ function renderProjects(items) {
     const metaRow = document.createElement("div");
     metaRow.className = "projectCard";
 
-    const budgetText = "Budget: LKR " + Number(project.Budget || 0).toLocaleString("en-LK", { minimumFractionDigits: 2 });
+    const budgetText = "Budget: $ " + Number(project.Budget || 0).toLocaleString("en-LK", { minimumFractionDigits: 2 });
     const sizeText = "Size: " + project.Scope;
     const durationText = "Duration: " + project.DurationWeeks + " weeks";
     const postedText = "Posted: " + (project.CreatedAt ? new Date(project.CreatedAt).toLocaleDateString() : "—");

@@ -119,30 +119,9 @@ INNER JOIN dbo.AISkills AS s ON s.SkillName = v.SkillName
 WHERE NOT EXISTS
     (SELECT 1 FROM dbo.FreelancerSkills AS fs
      WHERE fs.FreelancerID = f.FreelancerID AND fs.SkillID = s.SkillID);
-GO
 
-INSERT INTO dbo.AIServices
-    (FreelancerID, CategoryID, Title, Description, DeliveryDays, Price, Revisions)
-SELECT f.FreelancerID, c.CategoryID, v.Title, v.Description,
-       v.DeliveryDays, v.Price, v.Revisions
-FROM (VALUES
-    ('asha.perera@example.test', 'Machine Learning', 'Customer churn prediction starter', 'Prepare a baseline churn model and evaluation summary.', 10, 1200.00, 2),
-    ('ravi.fernando@example.test', 'Computer Vision', 'Image classification prototype', 'Create an image classifier and document its evaluation.', 12, 1500.00, 2),
-    ('maya.silva@example.test', 'Natural Language Processing', 'Support ticket text analysis', 'Classify support tickets and summarize common topics.', 10, 1100.00, 2),
-    ('daniel.cruz@example.test', 'Data Analytics', 'AI project data report', 'Prepare a clear analysis of a supplied dataset.', 7, 850.00, 1),
-    ('lina.chen@example.test', 'Generative AI', 'Document question-answering prototype', 'Build a retrieval-based question-answering demonstration.', 14, 1800.00, 3),
-    ('omar.haddad@example.test', 'MLOps', 'Model deployment packaging', 'Package an existing model for repeatable deployment.', 9, 1400.00, 2),
-    ('priya.nair@example.test', 'Deep Learning', 'Neural network model review', 'Review training setup and provide improvement notes.', 8, 1250.00, 2),
-    ('noah.martin@example.test', 'Data Engineering', 'AI data pipeline setup', 'Create a documented data preparation pipeline.', 11, 1300.00, 2),
-    ('sara.kim@example.test', 'Machine Learning', 'Model evaluation consultation', 'Compare model results and recommend next experiments.', 6, 900.00, 1),
-    ('ethan.brooks@example.test', 'AI Automation', 'AI workflow integration plan', 'Map and prototype an AI-assisted workflow.', 10, 1000.00, 2)
-) AS v(Email, CategoryName, Title, Description, DeliveryDays, Price, Revisions)
-INNER JOIN dbo.Freelancers AS f ON f.Email = v.Email
-INNER JOIN dbo.SkillCategories AS c ON c.CategoryName = v.CategoryName
-WHERE NOT EXISTS
-    (SELECT 1 FROM dbo.AIServices AS s
-     WHERE s.FreelancerID = f.FreelancerID AND s.Title = v.Title);
-GO
+
+
 
 INSERT INTO dbo.Projects
     (ClientID, Title, Description, Scope, Budget, DurationWeeks, ProjectStatus, DeadlineDate)
@@ -360,12 +339,13 @@ WHERE NOT EXISTS
      WHERE d.AssignmentID = pa.AssignmentID AND d.Reason = v.Reason);
 GO
 
+
+
 -- Record counts make it easy to confirm that the repeatable sample load ran.
 SELECT N'Freelancers' AS TableName, COUNT_BIG(*) AS [RowCount] FROM dbo.Freelancers
 UNION ALL SELECT N'SkillCategories', COUNT_BIG(*) FROM dbo.SkillCategories
 UNION ALL SELECT N'AISkills', COUNT_BIG(*) FROM dbo.AISkills
 UNION ALL SELECT N'FreelancerSkills', COUNT_BIG(*) FROM dbo.FreelancerSkills
-UNION ALL SELECT N'AIServices', COUNT_BIG(*) FROM dbo.AIServices
 UNION ALL SELECT N'Clients', COUNT_BIG(*) FROM dbo.Clients
 UNION ALL SELECT N'Projects', COUNT_BIG(*) FROM dbo.Projects
 UNION ALL SELECT N'ProjectRequirements', COUNT_BIG(*) FROM dbo.ProjectRequirements

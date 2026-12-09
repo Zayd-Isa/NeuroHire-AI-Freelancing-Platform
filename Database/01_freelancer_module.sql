@@ -1,12 +1,6 @@
--- Freelancer & Skills Module
--- PUSL2019 Coursework: AI Freelancing Platform
--- Database: NeuroLanceHubDB
-
 USE NeuroLanceHubDB;
 GO
 
--- Table: Freelancers
--- Stores profiles of AI freelancers offering services on the platform
 CREATE TABLE Freelancers (
     FreelancerID INT IDENTITY(1,1) PRIMARY KEY,
     FullName VARCHAR(100) NOT NULL,
@@ -27,11 +21,13 @@ CREATE TABLE Freelancers (
     CONSTRAINT CK_Freelancers_Exp CHECK (ExperienceYears >= 0),
     CONSTRAINT CK_Freelancers_Rating CHECK (AverageRating >= 1.0 AND AverageRating <= 5.0),
     CONSTRAINT CK_Freelancers_Availability CHECK (Availability IN ('Available', 'Busy', 'Unavailable'))
-);
-GO
+);GO
 
--- Table: SkillCategories
--- Broad AI categories like Natural Language Processing, Computer Vision, etc.
+
+
+
+
+
 CREATE TABLE SkillCategories (
     CategoryID INT IDENTITY(1,1) PRIMARY KEY,
     CategoryName VARCHAR(50) NOT NULL UNIQUE,
@@ -39,8 +35,9 @@ CREATE TABLE SkillCategories (
 );
 GO
 
--- Table: AISkills
--- Specific tools, libraries and technical skills
+
+
+
 CREATE TABLE AISkills (
     SkillID INT IDENTITY(1,1) PRIMARY KEY,
     CategoryID INT NOT NULL,
@@ -52,8 +49,8 @@ CREATE TABLE AISkills (
 );
 GO
 
--- Table: FreelancerSkills
--- Linking table for Many-to-Many relationship between Freelancers and AISkills
+
+
 CREATE TABLE FreelancerSkills (
     FreelancerSkillID INT IDENTITY(1,1) PRIMARY KEY,
     FreelancerID INT NOT NULL,
@@ -67,27 +64,6 @@ CREATE TABLE FreelancerSkills (
         REFERENCES Freelancers(FreelancerID) ON DELETE CASCADE,
     CONSTRAINT FK_FreelancerSkills_Skill FOREIGN KEY (SkillID) 
         REFERENCES AISkills(SkillID) ON DELETE CASCADE
-);
-GO
+);GO
 
--- Table: AIServices
--- Fixed-price AI services offered directly by freelancers
-CREATE TABLE AIServices (
-    ServiceID INT IDENTITY(1,1) PRIMARY KEY,
-    FreelancerID INT NOT NULL,
-    CategoryID INT NOT NULL,
-    Title VARCHAR(150) NOT NULL,
-    Description VARCHAR(MAX) NOT NULL,
-    DeliveryDays INT NOT NULL,
-    Price DECIMAL(10,2) NOT NULL,
-    Revisions INT NOT NULL DEFAULT 1,
-    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT CK_Service_Days CHECK (DeliveryDays > 0),
-    CONSTRAINT CK_Service_Price CHECK (Price > 0),
-    CONSTRAINT FK_AIServices_Freelancer FOREIGN KEY (FreelancerID) 
-        REFERENCES Freelancers(FreelancerID) ON DELETE CASCADE,
-    CONSTRAINT FK_AIServices_Category FOREIGN KEY (CategoryID) 
-        REFERENCES SkillCategories(CategoryID)
-);
-GO

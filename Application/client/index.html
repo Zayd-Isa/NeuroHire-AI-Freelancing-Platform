@@ -74,8 +74,8 @@
         </section>
 
         <nav class="NaviButtons">
-          <button class="NaviButton active" type="button" data-panel="projectsPanel" >My projects</button>
-          <button class="NaviButton" type="button" data-panel="createPanel" >Post a project</button>
+          <button class="NaviButton active" type="button" data-panel="projectsPanel" >My projects/Services</button>
+          <button class="NaviButton" type="button" data-panel="createPanel" >Post a project/Service</button>
           <button class="NaviButton" type="button" data-panel="profilePanel" >My profile</button>          
         </nav>
         
@@ -83,15 +83,15 @@
         <section id="projectsPanel" class="NaviPanel active" aria-labelledby="projectsHeading">
           <div class="section-heading">
             <div>
-              <h2 id="projectsHeading">Your projects</h2>
-              <p class="muted">Review the projects you have posted and update projects that are still open.</p>
+              <h2 id="projectsHeading">Your projects and services</h2>
+              <p class="muted">Review the AI projects/services you have posted and update those still open.</p>
             </div>
             <button class="button button-primary" id="newProjectButton" type="button"> Add New project</button>
            
           </div>
 
           <div class="filter-row">
-            <label class="sr-only" for="projectSearch">Search projects</label>
+            <label class="sr-only" for="projectSearch">Search projects or services</label>
             <input id="projectSearch" type="search" placeholder="Search your projects…">
             <label class="sr-only" for="statusFilter">Filter by status</label>
             <select id="statusFilter">
@@ -109,8 +109,8 @@
         <section id="createPanel" class="NaviPanel" aria-labelledby="createHeading" hidden>
           <div class="section-heading">
             <div>
-              <h2 id="createHeading">Post an AI project</h2>
-              <p class="muted">Describe the work clearly so suitable freelancers can understand your requirements.</p>
+              <h2 id="createHeading">Post an AI project or a service</h2>
+              <p class="muted">Describe the work clearly so freelancers can understand your requirements.</p>
             </div>
           </div>
 
@@ -125,7 +125,7 @@
               </div>
 
               <div class="field field-wide">
-                <label for="projectDescription">Project description <span>*</span></label>
+                <label for="projectDescription">Description <span>*</span></label>
                 <textarea id="projectDescription" name="description" rows="5" required placeholder="Explain the problem, expected outcome, key tasks and deliverables…"></textarea>
               </div>
 
@@ -137,7 +137,7 @@
               </div>
               
               <div class="field">
-                <label for="projectBudget">Budget (LKR) <span>*</span></label>
+                <label for="projectBudget">Budget ($) <span>*</span></label>
                 <input id="projectBudget" name="budget" type="number" min="0.01" step="0.01" required placeholder="150000">
               </div>
 

@@ -1,12 +1,7 @@
--- Member 4 payment and review module enhancements.
--- Run after 01 through 07 on NeuroLanceHubDB. This script is repeatable.
--- This is an auditable demo ledger; it does not transfer or hold real money.
-
 USE NeuroLanceHubDB;
 GO
 
-/* Preserve existing table names and relationships. Additive columns keep a
-   fee-rate snapshot and an idempotency key for safe retries. */
+
 IF COL_LENGTH(N'dbo.Payments', N'PlatformFeeRate') IS NULL
 BEGIN
     ALTER TABLE dbo.Payments ADD PlatformFeeRate DECIMAL(5,4) NULL;
@@ -94,7 +89,7 @@ IF NOT EXISTS
         UNIQUE (IdempotencyKey);
 GO
 
-/* New entries begin as Pending. Existing sample statuses are preserved. */
+
 IF EXISTS
 (
     SELECT 1 FROM sys.check_constraints
@@ -179,7 +174,7 @@ IF NOT EXISTS
         ON dbo.PaymentStatusHistory (PaymentID, OccurredAt DESC);
 GO
 
-/* Capture a baseline once for payments that existed before this audit table. */
+
 INSERT INTO dbo.PaymentStatusHistory
     (PaymentID, PreviousStatus, NewStatus, ActorType, Reason, OccurredAt)
 SELECT p.PaymentID, NULL, p.PaymentStatus, 'System',
@@ -864,7 +859,7 @@ BEGIN
 END;
 GO
 
-/* Give a trusted backend a narrow role. Do not add browser/user logins here. */
+
 IF DATABASE_PRINCIPAL_ID(N'NeuroHirePaymentReviewAppRole') IS NULL
     EXEC(N'CREATE ROLE NeuroHirePaymentReviewAppRole AUTHORIZATION dbo;');
 GO
@@ -882,5 +877,4 @@ GRANT EXECUTE ON OBJECT::dbo.usp_GetFreelancerPaymentHistory TO NeuroHirePayment
 GRANT EXECUTE ON OBJECT::dbo.usp_GeneratePaymentRevenueReport TO NeuroHirePaymentReviewAppRole;
 GO
 
-/* Payment records deliberately contain method/provider labels and references
-   only. Never store PAN, CVV, bank credentials, or raw authentication secrets. */
+

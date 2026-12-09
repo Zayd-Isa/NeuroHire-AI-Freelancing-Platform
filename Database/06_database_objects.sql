@@ -1,12 +1,7 @@
--- NeuroLance Hub programmable database objects
--- Requires SQL Server 2016 SP1 or later (CREATE OR ALTER support).
--- Run after 01_freelancer_module.sql through 05_admin_and_disputes.sql.
-
 USE NeuroLanceHubDB;
 GO
 
--- A table-valued parameter keeps project creation and its skill requirements
--- in one transaction without changing the existing table structure.
+
 IF TYPE_ID(N'dbo.ProjectRequirementInput') IS NULL
 BEGIN
     EXEC(N'CREATE TYPE dbo.ProjectRequirementInput AS TABLE
@@ -439,7 +434,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- ReviewerType selects which side of the existing assignment each ID must match.
+
     IF EXISTS
     (
         SELECT 1

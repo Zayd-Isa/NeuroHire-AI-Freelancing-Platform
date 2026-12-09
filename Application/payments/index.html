@@ -35,16 +35,10 @@
           Every payment.<br />Every detail.<br /><span>In one place.</span>
         </h1>
         <p>
-          Keep track of project payments, see the commission breakdown, and
+          Keep track of project payments and
           share thoughtful feedback on completed work.
         </p>
-        <div class="welcome-note">
-          <span class="small-mark">↗</span>
-          <div>
-            <strong>Clarity at every step</strong>
-            <p>From a payment request to the final review.</p>
-          </div>
-        </div>
+        
       </section>
       <section class="login-card">
         <p class="eyebrow">Payments & reviews</p>
@@ -88,34 +82,27 @@
             placeholder="Your password"
           />
           <button class="primary full" type="submit">
-            Open my workspace <span aria-hidden="true">→</span>
+            Open my workspace
           </button>
           <p id="login-error" class="error" role="alert"></p>
         </form>
-        <p class="fine-print">
-          Use your local preview account. Each role has its own workspace and
-          permissions.
-        </p>
       </section>
     </main>
+
+
     <main id="workspace" class="workspace" hidden>
+
       <section class="page-heading">
         <div>
           <p id="workspace-role" class="eyebrow"></p>
           <h1>Payments & reviews</h1>
-          <p class="muted">
-            A clear view of your work, payments, and feedback.
-          </p>
         </div>
         <div class="heading-actions">
-          <span id="connection" class="connection">● Connected</span
+          <span id="connection" class="connection">Connected</span
           ><button id="refresh" class="secondary">Refresh</button>
         </div>
       </section>
-      <div class="demo-note">
-        <span aria-hidden="true">◈</span> Demonstration ledger. Changes are
-        saved to the database; no money is charged or transferred.
-      </div>
+
       <section class="metrics" aria-label="Payment summary">
         <article class="metric">
           <span id="released-label">Released payments</span
@@ -137,6 +124,8 @@
           ><small id="rating-detail">From completed assignments</small>
         </article>
       </section>
+
+
       <nav class="tabs" aria-label="Workspace sections">
         <button id="payments-tab" class="tab selected" aria-pressed="true">
           Payments <span id="payment-count">0</span></button
@@ -144,14 +133,16 @@
           Reviews <span id="review-count">0</span>
         </button>
       </nav>
+
+
       <section id="payments-section" class="section-grid">
         <div class="panel history-panel">
           <div class="panel-heading">
             <div>
               <h2>Payment history</h2>
-              <p class="muted">Open any payment to see its full story.</p>
             </div>
           </div>
+          
           <div class="filters">
             <label class="search-label"
               ><span class="sr-only">Search payments</span
@@ -177,7 +168,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>Project & reference</th>
+                  <th>Project</th>
                   <th>Gross</th>
                   <th>Freelancer net</th>
                   <th>Status</th>
@@ -188,16 +179,11 @@
             </table>
           </div>
           <p id="payments-empty" class="empty" hidden>
-            No payments match your selection.
-          </p>
-          <p class="table-foot">
-            Most recent 250 records · amounts displayed in USD
+            None
           </p>
         </div>
         <aside class="panel compose" id="payment-compose">
-          <p class="eyebrow">Keep work moving</p>
           <h2>Record a payment</h2>
-          <p class="muted">Choose your assignment and review the breakdown.</p>
           <form id="payment-form">
             <label for="assignment">Project assignment</label
             ><select id="assignment" required></select>
@@ -232,10 +218,7 @@
             <button class="primary full" type="submit">
               Record payment <span aria-hidden="true">→</span>
             </button>
-            <p class="fine-print">
-              Creates a pending record. Your commission rate is set by the
-              platform.
-            </p>
+
             <p class="error" id="payment-error" role="alert"></p>
           </form>
         </aside>
@@ -254,13 +237,9 @@
             </li>
             <li>
               <strong>Released</strong
-              ><span>Totals reflect gross, commission, and net.</span>
+              ><span>Totals gross, commission, and net.</span>
             </li>
           </ol>
-          <p class="fine-print">
-            These are demonstration statuses. Every status change records who
-            made it and why.
-          </p>
         </aside>
       </section>
       <section id="reviews-section" class="section-grid" hidden>
@@ -268,44 +247,20 @@
           <div class="panel-heading">
             <div>
               <h2>Project feedback</h2>
-              <p class="muted">Reviews from the people who worked together.</p>
+              <p class="muted">Reviews from the people who you worked withh.</p>
             </div>
           </div>
           <div id="review-list" class="review-list"></div>
           <p id="reviews-empty" class="empty" hidden>
-            No reviews yet. Completed work is where feedback begins.
+            No reviews yet.
           </p>
         </div>
         <aside class="panel compose" id="review-compose">
-          <p class="eyebrow">Close the loop</p>
           <h2>Share your experience</h2>
           <form id="review-form">
             <label for="review-assignment">Completed assignment</label
             ><select id="review-assignment" required></select>
-            <fieldset class="stars-picker">
-              <legend>Your rating</legend>
-              <label
-                ><input type="radio" name="rating" value="1" required /><span
-                  >1 ★</span
-                ></label
-              ><label
-                ><input type="radio" name="rating" value="2" /><span
-                  >2 ★</span
-                ></label
-              ><label
-                ><input type="radio" name="rating" value="3" /><span
-                  >3 ★</span
-                ></label
-              ><label
-                ><input type="radio" name="rating" value="4" /><span
-                  >4 ★</span
-                ></label
-              ><label
-                ><input type="radio" name="rating" value="5" /><span
-                  >5 ★</span
-                ></label
-              >
-            </fieldset>
+
             <label for="review-comment">Your review</label
             ><textarea
               id="review-comment"
@@ -316,13 +271,10 @@
               placeholder="What went well? What could be better?"
             ></textarea
             ><button class="primary full" type="submit">Publish review</button>
-            <p class="fine-print">
-              One review per direction, for completed assignments only.
-            </p>
             <p id="review-error" class="error" role="alert"></p>
           </form>
           <p id="review-unavailable" class="muted" hidden>
-            No completed assignments are waiting for your review.
+            No completed projects to review.
           </p>
         </aside>
       </section>
@@ -335,7 +287,7 @@
           class="text-button"
           aria-label="Close payment details"
         >
-          Close ×
+          Close
         </button>
       </div>
       <h2 id="detail-title"></h2>
@@ -356,12 +308,12 @@
           required
           placeholder="Explain this change for both participants"
         ></textarea
-        ><button type="submit" class="primary">Save status change</button>
+        ><button type="submit" class="primary">Save change</button>
         <p id="status-error" class="error" role="alert"></p>
       </form>
     </dialog>
     <footer class="payment-footer">
-      <span>NeuroHire AI · Payments & reviews</span
+      <span>Payments & reviews</span
       ><a href="/Application/">All workspaces ↗</a>
     </footer>
   </body>

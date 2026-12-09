@@ -256,7 +256,7 @@ function updateRemaining() {
   );
   $("remaining").textContent = assignment
     ? `${money(Math.min(assignment.RemainingAmount, milestone?.RemainingAmount ?? Infinity))} available to record`
-    : "Only your assignments are shown.";
+    : " ";
 }
 function previewFee() {
   const raw = $("amount").value;

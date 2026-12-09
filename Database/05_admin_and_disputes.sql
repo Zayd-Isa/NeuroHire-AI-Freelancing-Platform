@@ -1,12 +1,7 @@
--- Administration & Disputes Module
--- PUSL2019 Coursework: AI Freelancing Platform
--- Database: NeuroLanceHubDB
-
 USE NeuroLanceHubDB;
 GO
 
--- Table: AdminUsers
--- Platform administrative staff, managers, and dispute resolution officers
+
 CREATE TABLE AdminUsers (
     AdminID INT IDENTITY(1,1) PRIMARY KEY,
     FullName VARCHAR(100) NOT NULL,
@@ -19,8 +14,7 @@ CREATE TABLE AdminUsers (
 );
 GO
 
--- Table: PlatformDisputes
--- Formal complaints or dispute tickets between clients and freelancers
+
 CREATE TABLE PlatformDisputes (
     DisputeID INT IDENTITY(1,1) PRIMARY KEY,
     AssignmentID INT NOT NULL,
@@ -41,7 +35,7 @@ CREATE TABLE PlatformDisputes (
 );
 GO
 
--- Performance Indexes on Foreign Keys and frequently filtered columns
+
 CREATE NONCLUSTERED INDEX IX_Projects_ClientID ON Projects(ClientID);
 CREATE NONCLUSTERED INDEX IX_Projects_Status ON Projects(ProjectStatus);
 CREATE NONCLUSTERED INDEX IX_Proposals_ProjectID ON Proposals(ProjectID);

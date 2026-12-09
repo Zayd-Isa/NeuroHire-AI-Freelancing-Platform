@@ -1,7 +1,7 @@
--- Member 4 backend read models. Apply after 08. No other member's routes are changed.
+
 USE NeuroLanceHubDB;
 GO
--- Keep review text intact for multilingual participants; no names or relationships change.
+
 ALTER TABLE dbo.Reviews ALTER COLUMN Comment NVARCHAR(MAX) NULL;
 GO
 CREATE OR ALTER VIEW dbo.vw_PaymentWorkspaceAssignments
@@ -35,7 +35,8 @@ OUTER APPLY (
   WHERE pay.MilestoneID = m.MilestoneID AND pay.PaymentStatus IN ('Pending', 'Held in Escrow', 'Released', 'Disputed')
 ) t;
 GO
--- Only the trusted backend receives this permission. The hash is never sent to a browser.
+
+
 CREATE OR ALTER PROCEDURE dbo.usp_PaymentLoginAccount
     @Role VARCHAR(20), @Email VARCHAR(100)
 AS
