@@ -1,5 +1,462 @@
 <!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#152840"><title>Admin portal · NeuroHire AI</title><link rel="stylesheet" href="../../Shared/styles.css"></head>
-  <body><div class="page"><header><a class="brand" href="../"><img src="../../Shared/neurohire-mark.svg" alt=""><span class="brand-name">NeuroHire <span>AI</span></span></a></header><main><p class="eyebrow">Admin portal</p><h1>Administration workspace</h1><p class="coming-soon">Coming soon. Administration has its own route and reserved sign-in path.</p><p class="muted">User management, reports, and administration features will be added by the module owner.</p><a href="login/" class="back-link">Admin sign-in path</a><br><a href="../" class="back-link">Back to portal selection</a></main><footer>NeuroHire AI · Admin area</footer></div></body>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#152840" />
+  <title>Admin Console | NeuroHire AI Freelancing Platform</title>
+  <link rel="stylesheet" href="../../Shared/styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../../Shared/neurohire-mark.svg" alt="NeuroHire Logo" />
+      <span class="brand-name">NeuroHire <span>Admin Console</span></span>
+    </a>
+
+    <div class="topbar-meta">
+      <span id="admin-name" class="muted">Checking session...</span>
+      <span id="admin-role-badge" class="role-pill" hidden></span>
+      <a class="btn btn-secondary btn-sm" href="../payments/admin/">Payment Ledger</a>
+      <button type="button" id="refresh-btn" class="btn btn-secondary btn-sm">Refresh</button>
+      <button type="button" id="signout-btn" class="btn btn-primary btn-sm">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="workspace" id="admin-workspace" hidden>
+    <div class="workspace-header">
+      <div>
+        <p class="eyebrow">Module 5 · Governance &amp; Reporting</p>
+        <h1>Platform Administration</h1>
+      </div>
+    </div>
+
+    <div id="status-banner" class="alert" role="status" hidden></div>
+
+    <nav class="tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">Overview</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" data-tab="users">Users</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-categories" aria-controls="panel-categories" aria-selected="false" data-tab="categories">Categories &amp; Skills</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="false" data-tab="projects">Projects &amp; Proposals</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-disputes" aria-controls="panel-disputes" aria-selected="false" data-tab="disputes">Disputes</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-reports" aria-controls="panel-reports" aria-selected="false" data-tab="reports">Reports</button>
+    </nav>
+
+    <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="kpi-grid" id="overview-kpis"></div>
+
+      <section class="section-card">
+        <h2>Recent Platform Disputes</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Project</th>
+                <th>Raised By</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="overview-disputes-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>
+      <section class="section-card" id="create-admin-section">
+        <h2>Create Admin Account</h2>
+        <form id="create-admin-form" class="inline-form">
+          <div class="form-group">
+            <label for="new-admin-name">Full Name</label>
+            <input type="text" id="new-admin-name" maxlength="100" required />
+          </div>
+          <div class="form-group">
+            <label for="new-admin-email">Email</label>
+            <input type="email" id="new-admin-email" maxlength="100" required />
+          </div>
+          <div class="form-group">
+            <label for="new-admin-password">Password (8+ chars)</label>
+            <input type="password" id="new-admin-password" minlength="8" maxlength="256" required />
+          </div>
+          <div class="form-group">
+            <label for="new-admin-role">Role</label>
+            <select id="new-admin-role" required>
+              <option value="Administrator">Administrator</option>
+              <option value="Platform Manager">Platform Manager</option>
+              <option value="Dispute Officer">Dispute Officer</option>
+              <option value="Decision Maker">Decision Maker</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Admin</button>
+        </form>
+      </section>
+
+      <section class="section-card">
+        <h2>Freelancers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Title</th>
+                <th>Country</th>
+                <th>Rate</th>
+                <th>Rating</th>
+                <th>Earnings</th>
+                <th>Availability</th>
+              </tr>
+            </thead>
+            <tbody id="users-freelancers-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2>Clients &amp; Organizations</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Company</th>
+                <th>Industry</th>
+                <th>Country</th>
+                <th>Projects</th>
+                <th>Total Spent</th>
+                <th>Rating</th>
+              </tr>
+            </thead>
+            <tbody id="users-clients-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2>AdminUsers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="users-admins-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="panel-categories" role="tabpanel" aria-labelledby="tab-categories" hidden>
+      <div class="split-grid">
+        <section class="section-card">
+          <h2 id="category-form-title">Add Skill Category</h2>
+          <form id="category-form">
+            <input type="hidden" id="category-id" />
+            <div class="form-group">
+              <label for="category-name">Category Name</label>
+              <input type="text" id="category-name" maxlength="50" required />
+            </div>
+            <div class="form-group">
+              <label for="category-desc">Description</label>
+              <input type="text" id="category-desc" maxlength="255" />
+            </div>
+            <div class="inline-controls">
+              <button type="submit" class="btn btn-primary">Save Category</button>
+              <button type="button" id="category-cancel-btn" class="btn btn-secondary" hidden>Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="section-card">
+          <h2 id="skill-form-title">Add AI Skill</h2>
+          <form id="skill-form">
+            <input type="hidden" id="skill-id" />
+            <div class="form-group">
+              <label for="skill-category-select">Category</label>
+              <select id="skill-category-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="skill-name">Skill Name</label>
+              <input type="text" id="skill-name" maxlength="80" required />
+            </div>
+            <div class="form-group">
+              <label for="skill-desc">Description</label>
+              <input type="text" id="skill-desc" maxlength="255" />
+            </div>
+            <div class="inline-controls">
+              <button type="submit" class="btn btn-primary">Save Skill</button>
+              <button type="button" id="skill-cancel-btn" class="btn btn-secondary" hidden>Cancel</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <div class="split-grid">
+        <section class="section-card">
+          <h2>Skill Categories</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="categories-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <h2>AI Skills</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Skill</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="skills-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="panel-projects" role="tabpanel" aria-labelledby="tab-projects" hidden>
+      <section class="section-card">
+        <h2>Projects</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Client</th>
+                <th>Budget</th>
+                <th>Proposals</th>
+                <th>Assigned Freelancer</th>
+                <th>Released Paid</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="projects-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2>Recent Proposals</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Project</th>
+                <th>Client</th>
+                <th>Freelancer</th>
+                <th>Bid</th>
+                <th>Est. Days</th>
+                <th>Status</th>
+                <th>Submitted</th>
+              </tr>
+            </thead>
+            <tbody id="proposals-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="panel-disputes" role="tabpanel" aria-labelledby="tab-disputes" hidden>
+      <section class="section-card" id="dispute-editor-card" hidden>
+        <h2>Update Dispute #<span id="dispute-editor-id"></span></h2>
+        <p class="muted" id="dispute-editor-summary"></p>
+        <form id="dispute-form">
+          <div class="split-grid">
+            <div class="form-group">
+              <label for="dispute-status-select">Dispute Status</label>
+              <select id="dispute-status-select" required>
+                <option value="Open">Open</option>
+                <option value="Under Investigation">Under Investigation</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Dismissed">Dismissed</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="dispute-notes">Resolution Notes (required to resolve or dismiss)</label>
+            <textarea id="dispute-notes" maxlength="2000"></textarea>
+          </div>
+          <div class="inline-controls">
+            <button type="submit" class="btn btn-primary">Save Dispute Update</button>
+            <button type="button" id="dispute-cancel-btn" class="btn btn-secondary">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="section-card">
+        <h2>Platform Disputes</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Project</th>
+                <th>Parties</th>
+                <th>Raised By</th>
+                <th>Reason &amp; Details</th>
+                <th>Status</th>
+                <th>Resolution</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="disputes-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+      <section class="section-card">
+        <h2>Filter Payment &amp; Revenue Report</h2>
+        <form id="report-filter-form" class="inline-form">
+          <div class="form-group">
+            <label for="report-start">Start Date</label>
+            <input type="date" id="report-start" />
+          </div>
+          <div class="form-group">
+            <label for="report-end">End Date</label>
+            <input type="date" id="report-end" />
+          </div>
+          <button type="submit" class="btn btn-primary">Apply Filter</button>
+          <button type="button" id="report-reset-btn" class="btn btn-secondary">Clear</button>
+        </form>
+      </section>
+
+      <section class="section-card">
+        <h2>Payment &amp; Revenue Report</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Requests</th>
+                <th>Recorded Gross</th>
+                <th>Released Gross</th>
+                <th>Platform Commission</th>
+                <th>Freelancer Net</th>
+                <th>Open</th>
+                <th>Refunded</th>
+                <th>Failed</th>
+              </tr>
+            </thead>
+            <tbody id="report-revenue-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2>AI Services by Category Report</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Skills</th>
+                <th>Services</th>
+                <th>Min Price</th>
+                <th>Avg Price</th>
+                <th>Max Price</th>
+              </tr>
+            </thead>
+            <tbody id="report-services-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2>Project Report</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Project</th>
+                <th>Client</th>
+                <th>Budget</th>
+                <th>Status</th>
+                <th>Proposals</th>
+                <th>Assigned Freelancer</th>
+                <th>Gross Paid</th>
+              </tr>
+            </thead>
+            <tbody id="report-projects-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="split-grid">
+        <section class="section-card">
+          <h2>Freelancer Report</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Title</th>
+                  <th>Completed</th>
+                  <th>Rating</th>
+                  <th>Total Earnings</th>
+                </tr>
+              </thead>
+              <tbody id="report-freelancers-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <h2>Client Report</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Company</th>
+                  <th>Projects</th>
+                  <th>Rating</th>
+                  <th>Total Spent</th>
+                </tr>
+              </thead>
+              <tbody id="report-clients-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="admin-footer">
+    PUSL2019 Information Management &amp; Retrieval · NeuroHire AI Freelancing Platform
+  </footer>
+
+  <script src="admin.js"></script>
+</body>
 </html>
