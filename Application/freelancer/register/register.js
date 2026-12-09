@@ -35,10 +35,10 @@ passwordInput.addEventListener("input", () => {
     const hasLowercase = /[a-z]/.test(password);
     const hasNumber = /[0-9]/.test(password);
 
-    lengthCheck.textContent = `${hasLength ? "âœ“" : "âœ—"} At least 8 characters`;
-    uppercaseCheck.textContent = `${hasUppercase ? "âœ“" : "âœ—"} One uppercase letter`;
-    lowercaseCheck.textContent = `${hasLowercase ? "âœ“" : "âœ—"} One lowercase letter`;
-    numberCheck.textContent = `${hasNumber ? "âœ“" : "âœ—"} One number`;
+    lengthCheck.textContent = `${hasLength ? "Valid" : "At least 8 characters"}`;
+    uppercaseCheck.textContent = `${hasUppercase ? "Valid" : "One uppercase letter"}`;
+    lowercaseCheck.textContent = `${hasLowercase ? "Valid" : "One lowercase letter"}`;
+    numberCheck.textContent = `${hasNumber ? "Valid" : "One number"}`;
 
     lengthCheck.classList.toggle("valid", hasLength);
     uppercaseCheck.classList.toggle("valid", hasUppercase);
@@ -54,10 +54,10 @@ function checkPasswordMatch() {
         passwordMatchMessage.textContent = "";
         passwordMatchMessage.className = "password-match-message";
     } else if (password === confirmPassword) {
-        passwordMatchMessage.textContent = "âœ“ Passwords match";
+        passwordMatchMessage.textContent = "Passwords match";
         passwordMatchMessage.className = "password-match-message valid";
     } else {
-        passwordMatchMessage.textContent = "âœ— Passwords do not match";
+        passwordMatchMessage.textContent = "Passwords do not match";
         passwordMatchMessage.className = "password-match-message invalid";
     }
 }
@@ -156,21 +156,26 @@ registrationForm.addEventListener("submit", async (event) => {
             throw new Error(result.error || "Registration failed.");
         }
 
-        showMessage("Your freelancer account has been created successfully!", "success");
-        registrationForm.reset();
+        showMessage("Account created successfully! Redirecting to sign in...", "success");
 
         lengthCheck.classList.remove("valid");
         uppercaseCheck.classList.remove("valid");
         lowercaseCheck.classList.remove("valid");
         numberCheck.classList.remove("valid");
 
-        lengthCheck.textContent = "âœ— At least 8 characters";
-        uppercaseCheck.textContent = "âœ— One uppercase letter";
-        lowercaseCheck.textContent = "âœ— One lowercase letter";
-        numberCheck.textContent = "âœ— One number";
+        lengthCheck.textContent = "At least 8 characters";
+        uppercaseCheck.textContent = "One uppercase letter";
+        lowercaseCheck.textContent = "One lowercase letter";
+        numberCheck.textContent = "One number";
 
         passwordMatchMessage.textContent = "";
         passwordMatchMessage.className = "password-match-message";
+
+        registrationForm.reset();
+
+        setTimeout(() => {
+            window.location.href = "../login/";
+        }, 1000);
 
     } catch (error) {
         showMessage(error.message || "Something went wrong. Please try again.", "error");

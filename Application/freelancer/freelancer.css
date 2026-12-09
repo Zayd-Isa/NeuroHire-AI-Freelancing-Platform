@@ -1,21 +1,21 @@
 ﻿
 :root {
     --sidebar-width: 248px;
-    --cream: #ffffff;
-    --cream-tint: #f7f9fb;
-    --paper: #ffffff;
+    --cream: #faf5e8;
+    --cream-tint: #f6f0df;
+    --paper: #fffdf7;
     --navy: #152840;
     --navy-hover: #263e58;
     --blue: #557998;
-    --butter: #dce6ed;
-    --butter-hover: #cbdbe6;
-    --butter-deep: #557998;
-    --butter-soft: #f0f4f7;
+    --butter: #e9d9a6;
+    --butter-hover: #ddca8c;
+    --butter-deep: #a68b48;
+    --butter-soft: #f5eedb;
     --ink: #18283a;
     --muted: #6f7b87;
     --placeholder: #9aa4b0;
-    --line: #e4e9ed;
-    --line-strong: #d5dde4;
+    --line: #e8e0cf;
+    --line-strong: #dcd1b9;
     --success: #1f7a53;
     --success-soft: #eaf6f0;
     --danger: #b03030;
@@ -42,7 +42,7 @@ html {
 body {
     margin: 0;
     padding: 0;
-    background: #ffffff;
+    background: var(--cream);
     color: var(--ink);
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     font-size: 14px;
@@ -58,7 +58,7 @@ h1, h2, h3, h4 {
 .freelancerLayout {
     min-height: 100vh;
     display: flex;
-    background: #ffffff;
+    background: var(--cream);
 }
 
 .sidebar {
@@ -67,7 +67,7 @@ h1, h2, h3, h4 {
     position: sticky;
     top: 0;
     flex-shrink: 0;
-    background: #ffffff;
+    background: var(--paper);
     color: var(--ink);
     padding: 24px 16px 20px;
     display: flex;
@@ -145,14 +145,14 @@ h1, h2, h3, h4 {
 }
 
 .nav-link:hover {
-    background: #f4f7f9;
+    background: var(--cream-tint);
     color: var(--navy);
 }
 
 .nav-link.active {
-    background: #edf2f6;
+    background: var(--butter-soft);
     color: var(--navy);
-    border-left-color: var(--blue);
+    border-left-color: var(--butter-deep);
     font-weight: 600;
 }
 
@@ -225,7 +225,7 @@ button.nav-link {
     display: flex;
     align-items: center;
     gap: 11px;
-    background: #ffffff;
+    background: var(--paper);
     padding: 7px 16px 7px 9px;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -255,7 +255,7 @@ button.nav-link {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #edf2f6;
+    background: var(--butter-soft);
     color: var(--navy);
     display: grid;
     place-items: center;
@@ -268,7 +268,7 @@ button.nav-link {
     width: 58px;
     height: 58px;
     border-radius: 50%;
-    background: #edf2f6;
+    background: var(--butter-soft);
     color: var(--navy);
     display: grid;
     place-items: center;
@@ -284,9 +284,9 @@ button.nav-link {
 }
 
 .welcome {
-    background: #f3f6f8;
+    background: var(--butter-soft);
     color: var(--ink);
-    border: 1px solid #e5ebef;
+    border: 1px solid var(--line-strong);
     border-radius: 12px;
     padding: 26px 32px;
     display: flex;
@@ -301,7 +301,7 @@ button.nav-link {
 
 .welcomeTag {
     margin: 0;
-    color: var(--blue);
+    color: var(--butter-deep);
     font-size: 10.5px;
     letter-spacing: 0.14em;
     font-weight: 700;
@@ -363,20 +363,20 @@ button.nav-link {
 }
 
 .secondary-btn {
-    background: #ffffff;
+    background: var(--paper);
     color: var(--navy);
     border: 1px solid var(--line-strong);
 }
 
 .secondary-btn:hover {
-    background: #f0f4f7;
-    border-color: var(--blue);
+    background: var(--butter-soft);
+    border-color: var(--butter-deep);
 }
 
 .primary-btn:focus-visible,
 .secondary-btn:focus-visible,
 .nav-link:focus-visible {
-    outline: 3px solid #cbdbe6;
+    outline: 3px solid var(--butter);
     outline-offset: 2px;
 }
 
@@ -388,7 +388,7 @@ button.nav-link {
 }
 
 .statCard {
-    background: #ffffff;
+    background: var(--paper);
     padding: 20px;
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -409,8 +409,8 @@ button.nav-link {
     width: 34px;
     height: 34px;
     border-radius: 8px;
-    background: #edf2f6;
-    color: var(--blue);
+    background: var(--butter-soft);
+    color: var(--butter-deep);
     font-size: 15px;
     font-weight: 700;
     margin-bottom: 12px;
@@ -443,14 +443,14 @@ button.nav-link {
 }
 
 .statCard:last-child {
-    background: #ffffff;
+    background: var(--paper);
     border-color: var(--line);
     color: var(--ink);
 }
 
 .statCard:last-child .statIcon {
-    background: #edf2f6;
-    color: var(--blue);
+    background: var(--butter-soft);
+    color: var(--butter-deep);
 }
 
 .statCard:last-child p {
@@ -495,7 +495,7 @@ button.nav-link {
 .skill-list-card,
 .skill-form,
 .content.empty-state {
-    background: #ffffff;
+    background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 12px;
     padding: 22px 24px;
@@ -544,7 +544,7 @@ button.nav-link {
     height: 76px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid #edf2f6;
+    border: 3px solid var(--butter-soft);
 }
 
 .profile-picture {
@@ -614,8 +614,8 @@ button.nav-link {
 .skill-form input:focus,
 .skill-form select:focus {
     outline: none;
-    border-color: var(--blue);
-    box-shadow: 0 0 0 3px #edf2f6;
+    border-color: var(--butter-deep);
+    box-shadow: 0 0 0 3px var(--butter-soft);
 }
 
 .fullwidth {
@@ -727,7 +727,7 @@ button.nav-link {
     grid-column: 1 / -1;
     margin: 0;
     padding: 18px;
-    background: #f7f9fb;
+    background: var(--cream-tint);
     border: 1px dashed var(--line-strong);
     border-radius: 8px;
     text-align: center;
@@ -740,7 +740,7 @@ button.nav-link {
     align-items: center;
     gap: 12px;
     padding: 12px 14px;
-    background: #f7f9fb;
+    background: var(--cream-tint);
     border: 1px solid var(--line);
     border-radius: 10px;
 }
@@ -781,7 +781,7 @@ button.nav-link {
     gap: 10px;
     min-width: 0;
     padding: 20px;
-    background: #ffffff;
+    background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 12px;
     box-shadow: var(--card-shadow);
@@ -804,8 +804,8 @@ button.nav-link {
     align-self: flex-start;
     padding: 5px 10px;
     border-radius: 20px;
-    background: #edf2f6;
-    color: var(--blue);
+    background: var(--butter-soft);
+    color: var(--butter-deep);
     font-size: 12px;
     font-weight: 700;
 }
@@ -848,8 +848,8 @@ button.nav-link {
     width: 48px;
     height: 48px;
     border-radius: 12px;
-    background: #edf2f6;
-    color: var(--blue);
+    background: var(--butter-soft);
+    color: var(--butter-deep);
     display: grid;
     place-items: center;
     margin: 0 auto 12px;
