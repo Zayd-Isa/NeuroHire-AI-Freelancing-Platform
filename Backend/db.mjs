@@ -1,4 +1,4 @@
-import sql from "mssql";
+﻿import sql from "mssql";
 
 export { sql };
 export function databaseConfig(overrides = {}) {

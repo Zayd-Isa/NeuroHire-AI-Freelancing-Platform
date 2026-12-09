@@ -14,18 +14,20 @@ CREATE TABLE Freelancers (
     Password VARCHAR(255) NOT NULL,
     Title VARCHAR(100) NOT NULL,
     Bio VARCHAR(MAX) NULL,
+    ProfilePicture VARCHAR(500) NULL,
+    HourlyRate DECIMAL(10,2) NOT NULL,
     HourlyRate DECIMAL(10,2) NOT NULL,
     ExperienceYears INT NOT NULL DEFAULT 0,
     Country VARCHAR(60) NOT NULL,
     TotalEarnings DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-    AverageRating DECIMAL(3,2) NOT NULL DEFAULT 5.00,
+    AverageRating DECIMAL(3,2) NOT NULL DEFAULT 0.00,
     CompletedProjects INT NOT NULL DEFAULT 0,
     Availability VARCHAR(20) NOT NULL DEFAULT 'Available',
     CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
     CONSTRAINT CK_Freelancers_Rate CHECK (HourlyRate >= 0),
     CONSTRAINT CK_Freelancers_Exp CHECK (ExperienceYears >= 0),
-    CONSTRAINT CK_Freelancers_Rating CHECK (AverageRating >= 1.0 AND AverageRating <= 5.0),
+    CONSTRAINT CK_Freelancers_Rating CHECK (AverageRating >= 0.0 AND AverageRating <= 5.0),
     CONSTRAINT CK_Freelancers_Availability CHECK (Availability IN ('Available', 'Busy', 'Unavailable'))
 );
 GO

@@ -1,5 +1,343 @@
-<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="en">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#152840"><title>Freelancer portal · NeuroHire AI</title><link rel="stylesheet" href="../../Shared/styles.css"></head>
-  <body><div class="page"><header><a class="brand" href="../"><img src="../../Shared/neurohire-mark.svg" alt=""><span class="brand-name">NeuroHire <span>AI</span></span></a></header><main><p class="eyebrow">Freelancer portal</p><h1>Freelancer workspace</h1><p class="coming-soon">Coming soon. This portal has its own route and reserved sign-in path.</p><p class="muted">Profile, skills, services, and other freelancer features will be added by the module owner.</p><a href="login/" class="back-link">Freelancer sign-in path</a><br><a href="../" class="back-link">Back to portal selection</a></main><footer>NeuroHire AI · Freelancer area</footer></div></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freelancer Dashboard | NeuroHire AI </title>
+
+    <link rel="stylesheet" href="/Shared/styles.css">
+    <link rel="stylesheet" href="freelancer.css">
+
+    <script src="freelancer.js" defer></script>
+</head>
+
+<body>
+    <div class="freelancerLayout">
+        <aside class="sidebar">
+
+            <a class="brand" href="">
+                <img src="/Shared/neurohire-mark.svg">
+                <span class="brandName">NeuroHire</span><span>AI</span>
+            </a>
+
+            <p class="sidebarLabel">WORKSPACE</p>
+
+            <nav class="sidebarNav">
+
+                <a href="index.html" class="nav-link active">
+                    <span>â–¦</span>Dashboard
+                </a>
+
+                <a href="#profile" class="nav-link">
+                    <span>â—‰</span> My Profile
+                </a>
+
+                <a href="#skills" class="nav-link">
+                     <span>âœ§</span> My Skills
+                </a>
+
+                <a href="#projects" class="nav-link">
+                    <span>â–¤</span> Browse Projects
+                </a>
+
+                <a href="/Application/payments/" class="nav-link">
+                    <span>ï¼„</span> Payments & Reviews
+                 </a>
+
+            <div class="sidebarBottom">
+                <p class="sidebarLabel">ACCOUNT</p>
+
+            <button type="button" id="logoutButton" class="nav-link"> â†ª Sign out </button>
+                <a href="" class="nav-link">
+                    â† Back to portal
+                </a>
+            </div>
+
+        </aside>
+
+        <main class="dashboard">
+
+            <header class="dashboardHeader">
+
+                <div>
+                    <p class="eyebrow">FREELANCER WORKSPACE</p>
+                    <h1>Dashboard</h1>
+                    <p class="muted">Manage your freelance journey in one place</p>
+                </div>
+
+                <div class="profile">
+                    <div class="avatar">?</div>
+
+                    <div>
+                        <strong>Freelancer</strong>
+                        <small>Freelancer</small>
+                    </div>
+                </div>
+
+            </header>
+
+            <section class="welcome">
+
+                <div>
+                    <p class="welcomeTag">WELCOME BACK</p>
+                    <h2>Ready to create something amazing?</h2>
+                    <p>Keep your profile updated and showcase your AI expertise.</p>
+
+                    <a href="#profile" class="primary-btn">
+                        Edit my profile â†’
+                    </a>
+                </div>
+
+
+            </section>
+
+            <section class="stats">
+
+                <article class="statCard">
+                    <span class="statIcon">$</span>
+                    <p>Total Earnings</p>
+                    <h2 id="totalEarnings"></h2>
+                    <small>Lifetime Earnings</small>
+                </article>
+
+                <article class="statCard">
+                    <span class="statIcon">â˜…</span>
+                    <p>Average Rating</p>
+                    <h2 id="avgRating">No ratings yet</h2>
+                    <small>Client Feedback</small>
+                </article>
+
+                <article class="statCard">
+
+                    <span class="statIcon">âœ“</span>
+                    <p>Completed Projects</p>
+                    <h2 id="completedProjects">12</h2>
+                    <small>Successfully delivered</small>
+                </article>
+
+                <article class="statCard">
+                    <span class="statIcon">âœ§</span>
+                    <p>Availability</p>
+                    <h2 id="availabilityStatus">Available</h2>
+                    <small>Open to new projects</small>
+                </article>
+
+            </section>
+
+            <section class="content" id="profile">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="header-text">YOUR IDENTITY</p>
+                        <h2>My Profile</h2>
+                    </div>
+
+                    <button class="secondary-btn" id="editProfile" type="button">Edit Profile</button>
+                </div>
+
+                <div class="content profile-card" id="profileDisplay">
+
+                    <div class="profile-picture-section">
+
+                        <div class="avatarLarge" id="profileAvatar">SP</div>
+
+                        <img
+                            id="profileAvatarImage"
+                            class="avatarLarge profile-picture"
+                            alt="Freelancer profile picture"
+                            hidden
+                        >
+
+                        <input
+                            type="file"
+                            id="profilePictureInput"
+                            accept="image/png, image/jpeg, image/webp"
+                            hidden
+                        >
+
+                        <button
+                            type="button"
+                            class="secondary-btn"
+                            id="uploadPictureBtn"
+                        >
+                            Change Photo
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-btn"
+                            id="removePictureBtn"
+                            hidden
+                        >
+                            Remove Photo
+                        </button>
+
+                        <small>JPG, PNG or WebP Â· Maximum 2 MB</small>
+
+                        <p id="pictureMessage" role="status"></p>
+
+                    </div>
+
+                    <div>
+                        <h3 id="profileName">Freelancer</h3>
+                        <p id="ProfileTitle">Professional Title</p>
+                        <p class="muted" id="profileDetails">
+                            Complete your profile to display your details.
+                        </p>
+                        <p class="muted" id="profileBioDisplay"></p>
+                    </div>
+
+                </div>
+
+                <form class="content profile-form" id="profileForm" hidden>
+
+                    <h3>Edit your information</h3>
+
+                    <div class="form-grid">
+
+                        <label>Full Name
+                        <input type="text" id="fullName" name="fullName" value="freelancerName" maxlength="100" required>
+                        </label>
+
+                        <label>Professional Title
+                        <input type="text" id="professionalTitle" name="professionalTitle" value="professinalTitle" maxlength="100" required>
+                        </label>
+
+                        <label>Country
+                            <input type="text" id="country" name="country" value="freelancerConuntry" maxlength="60" required>
+                        </label>
+
+                        <label>Years of Experience
+                            <input type="number" id="experienceYears" name="experienceYears" value="3" min="0" step="1" required>
+                        </label>
+
+                        <label>Hourly Rate (USD)
+                            <input type="number" id="hourlyRate" name="hourlyRate" value="00" min="0" step="0.01" required>
+                        </label>
+
+                        <label>Availability
+
+                            <select id="availability" name="availability" required>
+
+                                <option value="available">Available</option>
+                                <option value="busy">Busy</option>
+                                <option value="unavailable">Unavailable</option>
+
+                            </select>
+
+                        </label>
+
+                        <label class="fullwidth">
+                            Professional Bio
+                            <textarea id="bio" name="bio" rows="4" placeholder="Tell clients about your experience and expertise"></textarea>
+                        </label>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn">Save Changes</button>
+                        <button type="button" class="secondary-btn" id="cancelProfileBtn">Cancel</button>
+                    </div>
+
+                    <p id="profileMessage" role="status"></p>
+
+                </form>
+
+            </section>
+
+            <section class="content" id="skills">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="headerText">YOUR EXPERTISE</p>
+                        <h2>My Skills</h2>
+                    </div>
+                </div>
+
+                <form id="skillForm" class="content skill-form">
+                    <p id="skillMessage" class="skill-message" role="status"></p>
+                    <label for="skillName">Skill Name</label>
+
+
+                <select id="skillName" required>
+                    <option value="">Loading skills...</option>
+                </select>
+
+                    <label for="skillLevel">Proficiency Level</label>
+
+                    <select id="skillLevel" required>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="expert">Expert</option>
+                    </select>
+
+                    <label for="skillExperience"> Years of Experience </label>
+                    <input type="number" id="skillExperience" min="0" step="1" value="0" required>
+
+
+                    <button type="submit" class="primary-btn">+ Add Skill</button>
+
+                </form>
+
+                <div class="content-card skill-list-card">
+                    <h3>My Added Skills</h3>
+
+                    <div id="skillList" class="skill-list">
+                     <p id="emptySkillsMessage" class="muted">No skills added yet. Add your first skill above!</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+
+            <section class="content-section" id="assignedProjects">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">YOUR CURRENT WORK</p>
+                        <h2>My Assigned Projects</h2>
+                    </div>
+                </div>
+
+                <div id="assignedProjectsList" class="assigned-projects-grid" aria-live="polite">
+                    <p class="muted">Loading your assigned projects...</p>
+                </div>
+
+                <p id="assignmentMessage" role="status" aria-live="polite"></p>
+
+            </section>
+
+
+
+            <section class="content-section" id="projects">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">NEW OPPORTUNITIES</p>
+                        <h2>Browse Projects</h2>
+                    </div>
+                </div>
+
+                <div class="content empty-state">
+                    <div class="empty-icon">â–¤</div>
+                    <h3>Discover your next opportunity</h3>
+                    <p>Explore available AI projects that match your skills and professional interests.</p>
+                    <a href="/Application/proposals/index.html" class="primary-btn">
+                        Browse Available Projects â†’
+                    </a>
+                </div>
+
+            </section>
+
+
+            <footer class="dashboard-footer">NeuroHire AI Â· Freelancer Workspace</footer>
+
+
+        </main>
+    </div>
+
+</body>
 </html>

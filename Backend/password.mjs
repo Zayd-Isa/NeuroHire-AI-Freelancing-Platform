@@ -1,4 +1,4 @@
-import { randomBytes, scrypt as derive, timingSafeEqual } from "node:crypto";
+﻿import { randomBytes, scrypt as derive, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 const scrypt = promisify(derive);
 const options = { N: 131072, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
