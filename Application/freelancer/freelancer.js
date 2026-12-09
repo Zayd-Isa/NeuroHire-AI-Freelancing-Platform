@@ -140,7 +140,7 @@ async function loadFreelancerAssignments() {
 
 
 async function updateAssignmentStatus(assignmentId, nextStatus, button) {
-
+    const message = document.getElementById("assignmentMessage");
     try {
         button.disabled = true;
         button.textContent = "Updating...";
@@ -177,11 +177,11 @@ async function updateAssignmentStatus(assignmentId, nextStatus, button) {
         if (!response.ok) {
             throw new Error(result.error || "Could not update the project status.");
         }
+            message.textContent = result.message || "Project status updated successfully.";
+            message.className = "success";
 
-        message.textContent = result.message || "Project status updated successfully.";
-        message.className = "success";
-
-        await loadFreelancerAssignments();
+            await loadFreelancerProfile();
+            await loadFreelancerAssignments();
 
     } catch (error) {
         message.textContent = error.message;
@@ -495,7 +495,7 @@ async function loadFreelancerProfile() {
 
         if (profileDetails) {
             profileDetails.textContent =
-                `${savedProfile.country} Â· ${savedProfile.experienceYears} years experience Â·$${Number(savedProfile.hourlyRate).toLocaleString()}/hour`;
+                `${savedProfile.country}  ${savedProfile.experienceYears} years experience $${Number(savedProfile.hourlyRate).toLocaleString()}/hour`;
         }
 
         const initials = savedProfile.fullName
@@ -724,7 +724,7 @@ if (profileForm) {
 
         if (profileDetails) {
             profileDetails.textContent =
-                `${savedProfile.country} Â· ${savedProfile.experienceYears} years experience Â· $${Number(savedProfile.hourlyRate).toLocaleString()}/hour`;
+                `${savedProfile.country} · ${savedProfile.experienceYears} years experience · $${Number(savedProfile.hourlyRate).toLocaleString()}/hour`;
         }
 
         const nameParts = savedProfile.fullName.trim().split(/\s+/);
@@ -827,7 +827,7 @@ async function loadFreelancerSkills() {
 
             const skillLevelText = document.createElement("small");
             skillLevelText.textContent =
-                `${skill.ProficiencyLevel} Â· ${skill.YearsExperience} years experience`;
+                `${skill.ProficiencyLevel}· ${skill.YearsExperience} years experience`;
 
             skillText.appendChild(skillTitle);
             skillText.appendChild(skillLevelText);

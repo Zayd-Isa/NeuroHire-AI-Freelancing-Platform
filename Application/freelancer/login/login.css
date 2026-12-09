@@ -236,7 +236,6 @@ body {
 }
 
 .login-button::after {
-    content: "â†’";
     font-size: 15px;
     transition: transform 0.18s var(--ease);
 }

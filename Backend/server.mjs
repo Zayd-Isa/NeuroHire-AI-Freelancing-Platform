@@ -172,7 +172,7 @@ const normalizedEmail = email.trim().toLowerCase();
     !/[0-9]/.test(password)
   ) {
     return res.status(400).json({
-      error: "Password must contain 8â€“256 characters, an uppercase letter, a lowercase letter, and a number.",
+      error: "Password must contain 8-256 characters, an uppercase letter, a lowercase letter, and a number.",
     });
   }
 
@@ -801,7 +801,7 @@ app.get("/api/session", (req, res) => {
     name,
     csrf,
     feeBps,
-    mode: "Coursework ledger Â· no real charges",
+    mode: "Coursework ledger - no real charges",
   });
 });
 app.delete("/api/session", (req, res) => {
@@ -914,7 +914,7 @@ app.post("/api/payments/:id/status", async (req, res) => {
     reason.trim().length < 3 ||
     reason.length > 500
   )
-    throw fail(400, "Choose a status and enter a reason (3â€“500 characters).");
+    throw fail(400, "Choose a status and enter a reason (3-500 characters).");
 
   const owned = await scoped(req.session)
     .input("PaymentID", sql.Int, Number(req.params.id))
@@ -933,10 +933,14 @@ app.post("/api/payments/:id/status", async (req, res) => {
   res.json({ updated: true });
 });
 
+
 app.post("/api/reviews", async (req, res) => {
-  if (!["Client", "Freelancer"].includes(req.session.role))
+  if (!["Client", "Freelancer"].includes(req.session.role)) {
     throw fail(403, "Only assignment participants can write reviews.");
+  }
+
   const { assignmentId, rating, comment } = req.body || {};
+
   if (
     !validID(assignmentId) ||
     !Number.isInteger(rating) ||
@@ -945,11 +949,13 @@ app.post("/api/reviews", async (req, res) => {
     typeof comment !== "string" ||
     comment.trim().length < 3 ||
     comment.length > 2000
-  )
+  ) {
     throw fail(
       400,
-      "Choose a completed assignment, a rating from 1 to 5, and a review (3â€“2000 characters).",
+      "Choose a completed assignment, a rating from 1 to 5, and a review (3-2000 characters)."
     );
+  }
+
   await pool
     .request()
     .input("AssignmentID", sql.Int, Number(assignmentId))
@@ -958,15 +964,17 @@ app.post("/api/reviews", async (req, res) => {
       sql.VarChar(20),
       req.session.role === "Client"
         ? "ClientToFreelancer"
-        : "FreelancerToClient",
+        : "FreelancerToClient"
     )
     .input("ActorType", sql.VarChar(20), req.session.role)
     .input("ActorID", sql.Int, req.session.id)
     .input("Rating", sql.Int, rating)
     .input("Comment", sql.NVarChar(sql.MAX), comment.trim())
     .execute("dbo.usp_CreateAssignmentReview");
+
   res.status(201).json({ created: true });
 });
+
 
 
 
