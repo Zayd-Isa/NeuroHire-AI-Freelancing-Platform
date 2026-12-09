@@ -1,5 +1,218 @@
 <!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#152840"><title>Client sign-in · NeuroHire AI</title><link rel="stylesheet" href="../../../Shared/styles.css"></head>
-  <body><div class="page"><header><a class="brand" href="../../"><img src="../../../Shared/neurohire-mark.svg" alt=""><span class="brand-name">NeuroHire <span>AI</span></span></a></header><main><p class="eyebrow">Separate sign-in route</p><h1>Client sign-in</h1><p class="coming-soon">Coming soon. This URL is reserved for the client sign-in page.</p><p class="muted">Authentication and account access have not been implemented.</p><a class="back-link" href="../">Back to client portal</a></main><footer>NeuroHire AI · Client sign-in</footer></div></body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#152840">
+  <title>Client sign-in · NeuroHire AI</title>
+  <link rel="stylesheet" href="../../../Shared/styles.css">
+  <style>
+    .signinCard {
+      max-width: 480px;
+      margin: 3rem auto;
+      padding: 2rem;
+      background: #fffefa;
+      border: 1px solid #e7e3d9;
+      border-radius: 18px;
+      box-shadow: 0 12px 36px #15284012;
+    }
+    .signinCard h1 {
+      margin: .4rem 0 .6rem;
+    }
+    .authTabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem;
+      margin: 1.2rem 0 1rem;
+      padding: .3rem;
+      background: #f3f0e8;
+      border-radius: 11px;
+    }
+    
+    .authTab {
+      padding: .65rem .8rem;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      font: inherit;
+      font-weight: 600;
+      color: #495668;
+      cursor: pointer;
+    }
+    .authTab.active {
+      background: #ffffff;
+      color: #152840;
+      box-shadow: 0 2px 8px #15284014;
+    }
+    .signinField {
+      display: grid;
+      gap: .4rem;
+      margin: .9rem 0;
+    }
+    .signinField label span {
+      color: #b42318;
+    }
+    .signinField input {
+      width: 100%;
+      padding: .8rem .85rem;
+      border: 1px solid #d8dce0;
+      border-radius: 9px;
+      font: inherit;
+    }
+    .signinRow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .8rem;
+    }
+    .signinCard button[type="submit"] {
+      width: 100%;
+      margin-top: .8rem;
+    }
+    .signinMsg {
+      padding: .85rem;
+      border-radius: 8px;
+      margin: .8rem 0;
+      font-size: .95rem;
+    }
+    .signinMsg.error {
+      background: #fff0ee;
+      color: #922f25;
+      border: 1px solid #f5c6c0;
+    }
+    .signinMsg.success {
+      background: #eefbf3;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .signinMsg[hidden],
+    form[hidden] {
+      display: none;
+    }
+    .authSwitchNote {
+      margin-top: 1.2rem;
+      text-align: center;
+    }
+    .authSwitchNote button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #152840;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    @media (max-width: 520px) {
+      .signinRow {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+  </style>
+  <script src="login.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="../../">
+        <img src="../../../Shared/neurohire-mark.svg" alt="">
+        <span class="brand-name">NeuroHire <span>AI</span></span>
+      </a>
+    </header>
+
+    <main class="signinCard">
+      <p class="eyebrow">CLIENT PORTAL</p>
+      <h1 id="authHeading">Welcome back</h1>
+      <p id="authSubtitle" class="muted">Sign in to manage your account and projects.</p>
+
+      <div class="authTabs" role="tablist" aria-label="Authentication mode">
+        <button type="button" class="authTab active" data-mode="signin" role="tab" aria-selected="true">Log-in</button>
+        <button type="button" class="authTab" data-mode="register" role="tab" aria-selected="false">Create account</button>
+      </div>
+
+      <div id="signinMessage" class="signinMsg" role="alert" hidden></div>
+
+      
+
+
+
+      <form id="signinForm">
+        <div class="signinField">
+          <label for="email">Email address <span>*</span></label>
+          <input id="email" name="email" type="email" autocomplete="username" maxlength="100" required>
+        </div>
+
+        <div class="signinField">
+          <label for="password">Password <span>*</span></label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+        </div>
+
+        <button class="button button-primary" id="signinButton" type="submit">Sign in to workspace</button>
+
+        <p class="muted authSwitchNote">
+          Don't have a client account yet?
+          <button type="button" data-switch-mode="register">Register now</button>
+        </p>
+      </form>
+
+
+
+
+      
+      <form id="registerForm" hidden>
+        <div class="signinField">
+          <label for="regFullName">Full name <span>*</span></label>
+          <input id="regFullName" name="fullName" type="text" autocomplete="name" maxlength="100" required placeholder="e.g. Kasun Perera">
+        </div>
+
+        <div class="signinField">
+          <label for="regEmail">Email address <span>*</span></label>
+          <input id="regEmail" name="email" type="email" autocomplete="email" maxlength="100" required placeholder="you@company.com">
+        </div>
+
+        <div class="signinField">
+          <label for="regPassword">Password <span>*</span></label>
+          <input id="regPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="256" required placeholder="At least 8 characters">
+        </div>
+
+        <div class="signinRow">
+          <div class="signinField">
+            <label for="regCompany">Company / organisation</label>
+            <input id="regCompany" name="companyName" type="text" autocomplete="organization" maxlength="100" placeholder="Optional">
+          </div>
+
+          <div class="signinField">
+            <label for="regIndustry">Industry</label>
+            <input id="regIndustry" name="industry" type="text" maxlength="80" placeholder="e.g. Fintech, Retail">
+          </div>
+        </div>
+
+        <div class="signinRow">
+          <div class="signinField">
+            <label for="regCountry">Country <span>*</span></label>
+            <input id="regCountry" name="country" type="text" autocomplete="country-name" maxlength="60" value="Sri Lanka" required>
+          </div>
+
+          <div class="signinField">
+            <label for="regContact">Contact number</label>
+            <input id="regContact" name="contactNumber" type="tel" autocomplete="tel" maxlength="30" placeholder="+94 77 123 4567">
+          </div>
+        </div>
+
+        <button class="button button-primary" id="registerButton" type="submit">Create client account</button>
+
+        <p class="muted authSwitchNote">
+          Already have an account?
+          <button type="button" data-switch-mode="signin">Sign in instead</button>
+        </p>
+      </form>
+
+      <div style="margin-top:1.2rem">
+        <a class="goBack" href="../../">← Back to NeuroHire AI homepage</a>
+      </div>
+    </main>
+
+    <footer>NeuroHire AI · Client sign-in</footer>
+  </div>
+</body>
 </html>
