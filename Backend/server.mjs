@@ -1,19 +1,70 @@
 import express from "express";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { sql, databaseConfig } from "./db.mjs";
 import { hashPassword, verifyPassword } from "./password.mjs";
+import multer from "multer";
+import { fileTypeFromFile } from "file-type";
+import fs from "node:fs/promises";
 import { clientRouter, clientAuthRouter } from "./client-project-routes.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+
+const freelancerUploadsDir = path.join(
+  root,
+  "uploads",
+  "freelancers"
+);
+
+await fs.mkdir(freelancerUploadsDir, { recursive: true });
+
+const profilePictureUpload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, callback) => {
+      callback(null, freelancerUploadsDir);
+    },
+
+    filename: (req, file, callback) => {
+      const extension = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/webp": ".webp",
+      }[file.mimetype];
+
+      callback(null, `${randomUUID()}${extension}`);
+    },
+  }),
+
+  limits: {
+    fileSize: 2 * 1024 * 1024,
+    files: 1,
+  },
+
+  fileFilter: (req, file, callback) => {
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.mimetype)) {
+      return callback(new Error("Only JPG, PNG and WebP images are allowed."));
+    }
+
+    callback(null, true);
+  },
+});
+
 const port = Number(process.env.PORT || 3000);
 const origin = process.env.APP_ORIGIN || `http://127.0.0.1:${port}`;
 const feeBps = Number(process.env.PLATFORM_FEE_BPS || 1000);
+
 if (!Number.isInteger(feeBps) || feeBps < 0 || feeBps > 9999)
   throw new Error("Invalid PLATFORM_FEE_BPS.");
+
 const pool = await new sql.ConnectionPool(databaseConfig()).connect();
 const dummyHash = await hashPassword(randomBytes(32).toString("hex"));
 const app = express();
@@ -36,6 +87,7 @@ app.use(
     },
   }),
 );
+
 app.use(express.json({ limit: "16kb" }));
 app.use(
   "/api",
@@ -47,6 +99,7 @@ app.use(
     message: { error: "Too many requests. Please wait a minute." },
   }),
 );
+
 app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store");
   if (!["GET", "HEAD"].includes(req.method) && req.get("origin") !== origin)
@@ -65,6 +118,123 @@ app.use("/api", (req, res, next) => {
     req.sessionKey = key;
   }
   next();
+});
+
+
+app.use("/api/client", clientAuthRouter({ pool, sql }));
+
+const registrationLimiter = rateLimit({
+  windowMs: 15*60*1000,
+  limit: 8,
+  standardHeaders: "draft-8",
+  legacyHeaders:false,
+  message: {error: "Too many registration attempts. Please try again later."},
+});
+
+app.post("/api/freelancer/register", registrationLimiter,async(req,res)=>{
+  const{
+    fullName,email,password,title,country,hourlyRate,experienceYears,bio,
+  } = req.body || {};
+
+  if(typeof fullName !== "string" ||
+    !fullName.trim() ||
+    fullName.trim().length >100 ||
+
+    typeof email !== "string" ||
+    email.length > 100 ||
+    typeof title !== "string" ||
+    !title.trim() ||
+    title.trim().length > 100 ||
+
+    typeof country !== "string" ||
+    !country.trim() ||
+    country.trim().length > 60 ||
+
+    typeof bio !== "string" ||
+    bio.length > 10000
+) {
+  return res.status(400).json({
+    error: "Please provide valid registration details.",
+  });
+}
+
+const normalizedEmail = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    return res.status(400).json({ error: "Enter a valid email address." });
+  }
+
+  if (
+    typeof password !== "string" ||
+    password.length < 8 ||
+    password.length > 256 ||
+    !/[A-Z]/.test(password) ||
+    !/[a-z]/.test(password) ||
+    !/[0-9]/.test(password)
+  ) {
+    return res.status(400).json({
+      error: "Password must contain 8â€“256 characters, an uppercase letter, a lowercase letter, and a number.",
+    });
+  }
+
+
+  if (
+    typeof hourlyRate !== "number" ||
+    !Number.isFinite(hourlyRate) ||
+    !/^\d{1,8}(\.\d{1,2})?$/.test(String(hourlyRate))
+  ) {
+    return res.status(400).json({ error: "Enter a valid hourly rate." });
+  }
+
+
+  if (
+    !Number.isInteger(experienceYears) ||
+    experienceYears < 0 ||
+    experienceYears > 2147483647
+  ) {
+    return res.status(400).json({
+      error: "Enter a valid number of experience years.",
+    });
+  }
+
+  const hashedPassword = await hashPassword(password);
+
+  try {
+    const result = await pool
+      .request()
+      .input("FullName", sql.VarChar(100), fullName.trim())
+      .input("Email", sql.VarChar(100), normalizedEmail)
+      .input("Password", sql.VarChar(255), hashedPassword)
+      .input("Title", sql.VarChar(100), title.trim())
+      .input("Bio", sql.VarChar(sql.MAX), bio.trim() || null)
+      .input("HourlyRate", sql.Decimal(10, 2), hourlyRate)
+      .input("ExperienceYears", sql.Int, experienceYears)
+      .input("Country", sql.VarChar(60), country.trim())
+      .query(`
+        INSERT INTO dbo.Freelancers
+          (FullName, Email, Password, Title, Bio,
+           HourlyRate, ExperienceYears, Country)
+        OUTPUT INSERTED.FreelancerID AS FreelancerID
+        VALUES
+          (@FullName, @Email, @Password, @Title, @Bio,
+           @HourlyRate, @ExperienceYears, @Country);
+      `);
+
+    res.status(201).json({
+      message: "Freelancer account created successfully.",
+      freelancerId: result.recordset[0].FreelancerID,
+    });
+  } catch (error) {
+    const number = error.number ?? error.originalError?.info?.number;
+
+    if([2601,2627].includes(number)) {
+      return res.status(409).json({
+        error: "An account with this email already exists.",
+      });
+    }
+
+    throw error;
+  }
+
 });
 
 const loginLimiter = rateLimit({
@@ -128,7 +298,8 @@ app.use("/api", (req, res, next) => {
       .json({ error: "Your session token is invalid. Refresh the page." });
   next();
 });
-// Proposal Module: Get open projects for freelancers
+
+
 app.get("/api/proposals/projects", async (req, res, next) => {
   try {
     if (req.session.role !== "Freelancer") {
@@ -166,7 +337,8 @@ app.get("/api/proposals/projects", async (req, res, next) => {
     next(error);
   }
 });
-// Proposal Module: Get my submitted proposals
+
+
 app.get("/api/proposals/my", async (req, res, next) => {
   try {
     if (req.session.role !== "Freelancer") {
@@ -200,7 +372,7 @@ app.get("/api/proposals/my", async (req, res, next) => {
     next(error);
   }
 });
-// Proposal Module: Get proposals received by a client
+
 app.get("/api/proposals/received", async (req, res, next) => {
   try {
     if (req.session.role !== "Client") {
@@ -340,7 +512,7 @@ app.post("/api/proposals/:id/accept", async (req, res, next) => {
       try {
         await transaction.rollback();
       } catch (rollbackError) {
-        // Transaction may already be rolled back.
+
       }
     }
 
@@ -456,8 +628,89 @@ app.get("/api/assignments", async (req, res, next) => {
   }
 });
 
+app.patch("/api/assignments/:id/status", async (req, res, next) => {
+    try {
 
-// Proposal Module: Submit a proposal
+        if (req.session.role !== "Freelancer") {
+            return res.status(403).json({
+                error: "Only freelancers can update assignment status."
+            });
+        }
+
+
+        const assignmentId = Number(req.params.id);
+
+        if (!Number.isSafeInteger(assignmentId) || assignmentId <= 0) {
+            return res.status(400).json({
+                error: "Invalid assignment ID."
+            });
+        }
+
+        const { status } = req.body || {};
+
+        if (!["In Progress", "Completed"].includes(status)) {
+            return res.status(400).json({
+                error: "Invalid assignment status."
+            });
+        }
+
+        const result = await pool.request()
+            .input("AssignmentID", sql.Int, assignmentId)
+            .input("FreelancerID", sql.Int, req.session.id)
+            .input("NewStatus", sql.VarChar(20), status)
+            .query(`
+                UPDATE dbo.ProjectAssignments
+                SET
+                    AssignmentStatus = @NewStatus,
+                    ActualCompletionDate =
+                        CASE
+                            WHEN @NewStatus = 'Completed'
+                                THEN CONVERT(DATE, GETDATE())
+                            ELSE ActualCompletionDate
+                        END
+                WHERE AssignmentID = @AssignmentID
+                  AND FreelancerID = @FreelancerID
+                  AND (
+                      (AssignmentStatus = 'Active'
+                       AND @NewStatus = 'In Progress')
+                      OR
+                      (AssignmentStatus = 'In Progress'
+                       AND @NewStatus = 'Completed')
+                  );
+            `);
+
+
+        if (result.rowsAffected[0] === 0) {
+            return res.status(409).json({
+                error: "Assignment not found or this status transition is not allowed."
+            });
+        }
+
+        const updated = await pool.request()
+            .input("AssignmentID", sql.Int, assignmentId)
+            .input("FreelancerID", sql.Int, req.session.id)
+            .query(`
+                SELECT
+                    AssignmentID,
+                    AssignmentStatus,
+                    ActualCompletionDate
+                FROM dbo.ProjectAssignments
+                WHERE AssignmentID = @AssignmentID
+                  AND FreelancerID = @FreelancerID;
+            `);
+
+        return res.json({
+            message: "Assignment status updated successfully.",
+            assignment: updated.recordset[0]
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+
+
+
 app.post("/api/proposals", async (req, res, next) => {
   try {
     const { projectId, coverLetter, bidAmount, estimatedDays } = req.body;
@@ -467,14 +720,13 @@ app.post("/api/proposals", async (req, res, next) => {
   });
 }
 
-// Validate project ID
+
 if (!Number.isInteger(Number(projectId)) || Number(projectId) <= 0) {
   return res.status(400).json({
     error: "Invalid project ID."
   });
 }
 
-// Validate cover letter
 if (
   typeof coverLetter !== "string" ||
   coverLetter.trim().length < 20
@@ -484,7 +736,6 @@ if (
   });
 }
 
-// Validate bid amount
 if (
   !Number.isFinite(Number(bidAmount)) ||
   Number(bidAmount) <= 0
@@ -494,7 +745,7 @@ if (
   });
 }
 
-// Validate estimated days
+
 if (!Number.isInteger(Number(estimatedDays)) || Number(estimatedDays) <= 0) {
   return res.status(400).json({
     error: "Estimated days must be a positive whole number."
@@ -514,7 +765,8 @@ if (projectResult.recordset.length === 0) {
     error: "Project not found or is no longer open."
   });
 }
-// Insert the proposal into the database
+
+
 const insertResult = await pool.request()
   .input("ProjectID", sql.Int, Number(projectId))
   .input("FreelancerID", sql.Int, req.session.id)
@@ -531,7 +783,7 @@ const insertResult = await pool.request()
 
 const proposalId = insertResult.recordset[0].ProposalID;
 
-// Send success response
+
 res.status(201).json({
   message: "Proposal submitted successfully.",
   proposalId
@@ -540,6 +792,7 @@ res.status(201).json({
     next(error);
   }
 });
+
 app.get("/api/session", (req, res) => {
   const { id, role, name, csrf } = req.session;
   res.json({
@@ -548,7 +801,7 @@ app.get("/api/session", (req, res) => {
     name,
     csrf,
     feeBps,
-    mode: "Coursework ledger · no real charges",
+    mode: "Coursework ledger Â· no real charges",
   });
 });
 app.delete("/api/session", (req, res) => {
@@ -570,7 +823,7 @@ const validID = (value) =>
   Number(value) <= 2147483647;
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
-// Protected workspace routes (requires logged-in Client session & CSRF token)
+
 app.use("/api/client", clientRouter({ pool, sql }));
 
 app.get("/api/workspace", async (req, res) => {
@@ -661,8 +914,8 @@ app.post("/api/payments/:id/status", async (req, res) => {
     reason.trim().length < 3 ||
     reason.length > 500
   )
-    throw fail(400, "Choose a status and enter a reason (3–500 characters).");
-  // Ownership is checked before mutation; the procedure independently enforces actor permissions.
+    throw fail(400, "Choose a status and enter a reason (3â€“500 characters).");
+
   const owned = await scoped(req.session)
     .input("PaymentID", sql.Int, Number(req.params.id))
     .query(
@@ -695,7 +948,7 @@ app.post("/api/reviews", async (req, res) => {
   )
     throw fail(
       400,
-      "Choose a completed assignment, a rating from 1 to 5, and a review (3–2000 characters).",
+      "Choose a completed assignment, a rating from 1 to 5, and a review (3â€“2000 characters).",
     );
   await pool
     .request()
@@ -715,6 +968,474 @@ app.post("/api/reviews", async (req, res) => {
   res.status(201).json({ created: true });
 });
 
+
+
+app.get("/api/freelancer/profile",async(req,res)=> {
+
+  if(req.session.role !== "Freelancer"){
+    throw fail(403, "Only freelancers can access this profile.");
+  }
+
+  const result = await pool
+  .request()
+  .input("FreelancerID", sql.Int, req.session.id)
+  .query(`SELECT FreelancerID,FullName,Email,Title,Bio,ProfilePicture,HourlyRate,ExperienceYears,Country,TotalEarnings,AverageRating,CompletedProjects,Availability,CreatedAt
+    FROM dbo.Freelancers
+    Where FreelancerID = @FreelancerID;`);
+
+  if(!result.recordset.length){
+    throw fail(404, "Freelancer profile not found.");
+  }
+
+  res.json(result.recordset[0]);
+
+});
+
+
+app.post(
+  "/api/freelancer/profile-picture",
+
+  (req, res, next) => {
+    if (req.session.role !== "Freelancer") {
+      return res.status(403).json({
+        error: "Only freelancers can upload a profile picture.",
+      });
+    }
+    next();
+  },
+
+  profilePictureUpload.single("profilePicture"),
+
+  async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({
+        error: "Please select a profile picture.",
+      });
+    }
+
+    try {
+
+      const detectedType = await fileTypeFromFile(req.file.path);
+
+      const allowedTypes = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/webp": ".webp",
+      };
+
+      if (
+        !detectedType ||
+        !allowedTypes[detectedType.mime] ||
+        allowedTypes[detectedType.mime] !==
+          path.extname(req.file.filename).toLowerCase()
+      ) {
+        await fs.unlink(req.file.path);
+
+        return res.status(400).json({
+          error: "The uploaded file is not a valid JPG, PNG or WebP image.",
+        });
+      }
+
+      const newPicturePath =
+        `/uploads/freelancers/${req.file.filename}`;
+
+
+      const result = await pool.request()
+        .input("FreelancerID", sql.Int, req.session.id)
+        .input("ProfilePicture", sql.VarChar(500), newPicturePath)
+        .query(`
+          UPDATE dbo.Freelancers
+          SET ProfilePicture = @ProfilePicture
+          OUTPUT DELETED.ProfilePicture AS PreviousPicture
+          WHERE FreelancerID = @FreelancerID;
+        `);
+
+      if (!result.recordset.length) {
+        await fs.unlink(req.file.path);
+
+        return res.status(404).json({
+          error: "Freelancer profile not found.",
+        });
+      }
+
+      const previousPicture = result.recordset[0].PreviousPicture;
+
+      if (
+        typeof previousPicture === "string" &&
+        previousPicture.startsWith("/uploads/freelancers/") &&
+        path.basename(previousPicture) ===
+          previousPicture.slice("/uploads/freelancers/".length)
+      ) {
+        const previousFile = path.join(
+          freelancerUploadsDir,
+          path.basename(previousPicture)
+        );
+
+        await fs.unlink(previousFile).catch(() => {});
+      }
+
+      res.json({
+        message: "Profile picture updated successfully.",
+        profilePicture: newPicturePath,
+      });
+
+    } catch (error) {
+      await fs.unlink(req.file.path).catch(() => {});
+      throw error;
+    }
+  }
+);
+
+
+app.delete("/api/freelancer/profile-picture", async (req, res) => {
+  if (req.session.role !== "Freelancer") {
+    return res.status(403).json({
+      error: "Only freelancers can remove a profile picture.",
+    });
+  }
+
+  const result = await pool.request()
+    .input("FreelancerID", sql.Int, req.session.id)
+    .query(`
+      UPDATE dbo.Freelancers
+      SET ProfilePicture = NULL
+      OUTPUT DELETED.ProfilePicture AS PreviousPicture
+      WHERE FreelancerID = @FreelancerID;
+    `);
+
+  if (!result.recordset.length) {
+    return res.status(404).json({
+      error: "Freelancer profile not found.",
+    });
+  }
+
+  const previousPicture = result.recordset[0].PreviousPicture;
+
+
+  if (
+    typeof previousPicture === "string" &&
+    previousPicture.startsWith("/uploads/freelancers/") &&
+    path.basename(previousPicture) ===
+      previousPicture.slice("/uploads/freelancers/".length)
+  ) {
+    const previousFile = path.join(
+      freelancerUploadsDir,
+      path.basename(previousPicture)
+    );
+
+    await fs.unlink(previousFile).catch(() => {});
+  }
+
+  res.json({
+    message: "Profile picture removed successfully.",
+  });
+});
+
+
+app.put("/api/freelancer/profile", async(req,res) => {
+  try{
+    if(req.session.role !== "Freelancer"){
+      return res.status(403).json({
+        error: "Only freelancers can update this profile."
+      });
+
+    }
+
+    const { fullName, professionalTitle, country, experienceYears, hourlyRate, availability, bio } = req.body || {};
+    const years = Number(experienceYears);
+    const rate = Number(hourlyRate);
+
+    const availabilityValues = {
+      available: "Available",
+      busy: "Busy",
+      unavailable: "Unavailable"
+    };
+
+    const normalizedAvailability = availabilityValues[String(availability).toLowerCase()];
+
+    if(
+      typeof fullName !== "string" ||
+      !fullName.trim() ||
+      fullName.trim().length > 100 ||
+      typeof professionalTitle !== "string" ||
+      !professionalTitle.trim() ||
+      professionalTitle.trim().length > 100 ||
+      typeof country !== "string" ||
+      !country.trim() ||
+      country.trim().length > 60 ||
+      !Number.isInteger(years) ||
+      years < 0 ||
+      !Number.isFinite(rate) ||
+      rate < 0 ||
+      !normalizedAvailability ||
+      (bio !== undefined && bio !== null &&
+          typeof bio !== "string")
+    ){
+      return res.status(400).json({
+        error: "Please enter valid profile information."
+      });
+    }
+
+    const result = await pool.request()
+      .input("FreelancerID", sql.Int, req.session.id)
+            .input("FullName", sql.VarChar(100), fullName.trim())
+            .input("Title", sql.VarChar(100), professionalTitle.trim())
+            .input("Country", sql.VarChar(60), country.trim())
+            .input("ExperienceYears", sql.Int, years)
+            .input("HourlyRate", sql.Decimal(18, 2), rate)
+            .input("Availability", sql.VarChar(20), normalizedAvailability)
+            .input("Bio", sql.VarChar(sql.MAX), bio?.trim() || null)
+            .query(`
+              UPDATE dbo.Freelancers
+              SET
+                FullName = @FullName,
+                Title = @Title,
+                Country = @Country,
+                ExperienceYears = @ExperienceYears,
+                HourlyRate = @hourlyRate,
+                Availability = @Availability,
+                Bio = @Bio
+              WHERE FreelancerID = @FreelancerID;
+
+              SELECT @@ROWCOUNT AS RowsUpdated;
+
+              `);
+
+              if(result.recordset[0].RowsUpdated  === 0) {
+                return res.status(404).json({
+                  error: "Freelancer profile not found."
+                });
+              }
+
+              res.json({
+                message:"Freelancer profile updated successfully."
+              });
+
+  }catch (error) {
+    console.error("Freelancer profile update failed:", error);
+
+    res.status(500).json ({
+      error: "Unable to update freelancer profile."
+    });
+  }
+});
+
+
+app.get("/api/freelancer/skills", async (req, res) => {
+  if (req.session.role !== "Freelancer") {
+    throw fail(403, "Only freelancers can access their skills.");
+  }
+
+  const result = await pool.request()
+    .input("FreelancerID", sql.Int, req.session.id)
+    .query(`
+      SELECT
+        fs.FreelancerSkillID,
+        fs.SkillID,
+        s.SkillName,
+        fs.ProficiencyLevel,
+        fs.YearsExperience
+      FROM dbo.FreelancerSkills fs
+      INNER JOIN dbo.AISkills s
+        ON fs.SkillID = s.SkillID
+      WHERE fs.FreelancerID = @FreelancerID
+      ORDER BY s.SkillName;
+    `);
+
+  res.json(result.recordset);
+});
+
+
+app.get("/api/freelancer/available-skills", async (req, res) => {
+  if (req.session.role !== "Freelancer") {
+    throw fail(403, "Only freelancers can access available skills.");
+  }
+
+  const result = await pool.request().query(`
+    SELECT
+      SkillID,
+      SkillName
+    FROM dbo.AISkills
+    ORDER BY SkillName;
+  `);
+
+  res.json(result.recordset);
+});
+
+app.post("/api/freelancer/skills",async(req,res)=> {
+  if(req.session.role !== "Freelancer"){
+    throw fail (403, "Only freelancers can add skills");
+  }
+
+  const {skillId, proficiencyLevel, yearsExperience} = req.body || {};
+
+  const skillID=Number(skillId);
+  const years = Number(yearsExperience);
+
+  const levels = {
+    beginner: "Beginner",
+    intermediate: "Intermediate",
+    expert: "Expert"
+  };
+
+
+
+  const level = levels[String(proficiencyLevel).toLowerCase()];
+
+  if(
+    !Number.isInteger(skillID) ||
+    skillID <= 0 ||
+    !level ||
+    !Number.isInteger(years) ||
+    years < 0
+  ){
+    return res.status(400).json({
+      error: "Please provide valid skill information."
+    });
+  }
+
+  try{
+    const result = await pool.request()
+      .input("FreelancerID", sql.Int, req.session.id)
+       .input("SkillID", sql.Int, skillID)
+      .input("ProficiencyLevel", sql.VarChar(20), level)
+      .input("YearsExperience", sql.Int, years)
+      .query(`
+        INSERT INTO dbo.FreelancerSkills
+          (FreelancerID, SkillID, ProficiencyLevel, YearsExperience)
+        SELECT
+          @FreelancerID, @SkillID, @ProficiencyLevel, @YearsExperience
+        WHERE EXISTS (
+          SELECT 1
+          FROM dbo.AISkills
+          WHERE SkillID = @SkillID
+        );
+
+        SELECT @@ROWCOUNT AS RowsInserted;
+      `);
+
+    if (result.recordset[0].RowsInserted === 0) {
+      return res.status(400).json({
+        error: "The selected skill does not exist."
+      });
+    }
+
+    res.status(201).json({
+      message: "Skill added successfully."
+    });
+
+  } catch (error) {
+    if (error.number === 2601 || error.number === 2627) {
+      return res.status(409).json({
+        error: "You have already added this skill."
+      });
+    }
+
+    throw error;
+
+  }
+})
+
+
+
+app.delete("/api/freelancer/skills/:freelancerSkillId",async(req,res)=>{
+  if(req.session.role !== "Freelancer"){
+    throw fail(403, "Only freelancers can remove their skills.")
+  }
+
+  const freelancerSkillId = Number(req.params.freelancerSkillId);
+
+  if (!Number.isInteger(freelancerSkillId) || freelancerSkillId <= 0) {
+    return res.status(400).json({
+      error: "Invalid skill ID"
+    });
+  }
+
+  const result = await pool.request()
+    .input("FreelancerSkillID", sql.Int,freelancerSkillId)
+    .input("FreelancerID", sql.Int, req.session.id)
+    .query(`
+            DELETE FROM dbo.FreelancerSkills
+            WHERE FreelancerSkillID = @FreelancerSkillID
+              AND FreelancerID = @FreelancerID;
+
+            SELECT @@ROWCOUNT AS RowsDeleted;
+        `);
+
+    if (result.recordset[0].RowsDeleted === 0) {
+        return res.status(404).json({
+            error: "Skill not found."
+        });
+    }
+
+    res.json({
+        message: "Skill removed successfully."
+    });
+});
+
+
+
+app.get("/api/freelancer/projects", async (req, res) => {
+    if (req.session.role !== "Freelancer") {
+        throw fail(403, "Only freelancers can browse available projects.");
+    }
+
+    const result = await pool.request().query(`
+        SELECT
+            p.ProjectID,
+            p.Title,
+            p.Description,
+            p.Scope,
+            p.Budget,
+            p.DurationWeeks,
+            p.DeadlineDate,
+            p.CreatedAt,
+            c.FullName AS ClientName,
+            c.CompanyName,
+            s.SkillName,
+            pr.RequiredLevel
+        FROM dbo.Projects AS p
+        INNER JOIN dbo.Clients AS c
+            ON p.ClientID = c.ClientID
+        LEFT JOIN dbo.ProjectRequirements AS pr
+            ON p.ProjectID = pr.ProjectID
+        LEFT JOIN dbo.AISkills AS s
+            ON pr.SkillID = s.SkillID
+        WHERE p.ProjectStatus = 'Open'
+        ORDER BY p.CreatedAt DESC, p.ProjectID DESC, s.SkillName;
+    `);
+
+    const projectsMap = new Map();
+
+    for (const row of result.recordset) {
+        if (!projectsMap.has(row.ProjectID)) {
+            projectsMap.set(row.ProjectID, {
+                ProjectID: row.ProjectID,
+                Title: row.Title,
+                Description: row.Description,
+                Scope: row.Scope,
+                Budget: row.Budget,
+                DurationWeeks: row.DurationWeeks,
+                DeadlineDate: row.DeadlineDate,
+                CreatedAt: row.CreatedAt,
+                ClientName: row.ClientName,
+                CompanyName: row.CompanyName,
+                RequiredSkills: []
+            });
+        }
+
+        if (row.SkillName) {
+            projectsMap.get(row.ProjectID).RequiredSkills.push({
+                SkillName: row.SkillName,
+                RequiredLevel: row.RequiredLevel
+            });
+        }
+    }
+
+    res.json(Array.from(projectsMap.values()));
+});
+
+
 app.use("/api", (req, res) =>
   res.status(404).json({ error: "Endpoint not found." }),
 );
@@ -731,33 +1452,57 @@ app.get(
 );
 app.use("/Application", express.static(path.join(root, "Application")));
 app.use("/Shared", express.static(path.join(root, "Shared")));
+app.use(
+  "/uploads",
+  express.static(path.join(root, "uploads"), {
+    dotfiles: "deny",
+    index: false,
+  }),
+);
+
+
+
 app.use((err, req, res, next) => {
-  const number = err.number ?? err.originalError?.info?.number;
-  let status = err.status || 500;
-  let message =
-    err.status && err.status < 500
-      ? err.message
-      : "The request could not be completed. Please try again.";
-  if (number >= 51300 && number <= 51499) {
-    status = 409;
-    message = err.message;
-  }
-  if ([2601, 2627].includes(number)) {
-    status = 409;
-    message = "This request or review already exists. Refresh to see it.";
-  }
-  if (status === 500)
-    console.error(
-      "Payment API failure:",
-      err.code || "unexpected",
-      number || "",
-    );
-  res.status(status).json({ error: message });
+    const number = err.number ?? err.originalError?.info?.number;
+
+    let status = err.status || 500;
+
+    let message =
+        err.status && err.status < 500
+            ? err.message
+            : "The request could not be completed. Please try again.";
+
+    if (number >= 51300 && number <= 51499) {
+        status = 409;
+        message = err.message;
+    }
+
+    if ([2601, 2627].includes(number)) {
+        status = 409;
+        message = "This request or review already exists. Refresh to see it.";
+    }
+
+    if (status === 500) {
+        console.error("API REQUEST FAILED:", err);
+
+        console.error("SQL ERROR DETAILS:", {
+            code: err.code,
+            number: err.number,
+            message: err.message,
+            originalError: err.originalError?.message,
+            details: err.originalError?.info,
+            precedingErrors: err.precedingErrors
+        });
+    }
+
+    res.status(status).json({ error: message });
 });
 
+
 const server = app.listen(port, process.env.HOST || "127.0.0.1", () =>
-  console.log(`Payment workspace: ${origin}/Application/index.html`),
+  console.log(`Workspace portal: ${origin}/Application/index.html`),
 );
+
 async function close() {
   server.close();
   await pool.close();

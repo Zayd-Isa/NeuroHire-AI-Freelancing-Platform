@@ -1,4 +1,4 @@
-import { Router } from "express";
+﻿import { Router } from "express";
 import express from "express";
 import { hashPassword } from "./password.mjs";
 
@@ -49,18 +49,18 @@ function validateInput(body = {}) {
     throw createError(400, "Enter a title, description, and valid project size.");
   }
 
-  
+
   const validBudget = Math.round(budget * 100) === budget * 100;
   if (!Number.isFinite(budget) || budget <= 0 || budget > 99999999.99 || !validBudget) {
     throw createError(400, "Enter a positive budget with up to two decimal places.");
   }
 
-  
+
   if (!Number.isSafeInteger(durationWeeks) || durationWeeks < 1 || durationWeeks > 2147483647) {
     throw createError(400, "Duration must be a whole number of weeks greater than zero.");
   }
 
-  
+
   if (deadlineDate !== null) {
     const dateFormat = typeof deadlineDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(deadlineDate);
     const isRealDate = !Number.isNaN(Date.parse(`${deadlineDate}T00:00:00Z`));
@@ -70,7 +70,7 @@ function validateInput(body = {}) {
     }
   }
 
-  
+
   if (!Array.isArray(body.requirements) || body.requirements.length < 1 || body.requirements.length > 100) {
     throw createError(400, "Select at least one required AI skill.");
   }
@@ -123,7 +123,7 @@ export function clientRouter({ pool, sql }) {
 
 
 
-  
+
   router.get("/profile", async (req, res) => {
     const result = await pool.request()
       .input("ClientID", sql.Int, req.session.id)
@@ -140,7 +140,7 @@ export function clientRouter({ pool, sql }) {
     res.json(result.recordset[0]);
   });
 
-  
+
 
 
 
@@ -154,7 +154,7 @@ export function clientRouter({ pool, sql }) {
     const contactNumber = cleanText(body.contactNumber);
     const billingAddress = cleanText(body.billingAddress);
 
-    
+
     const invalidTypes = [companyName, industry, contactNumber, billingAddress].includes(undefined);
     const exceedsLength =
       fullName.length > 100 ||
@@ -198,7 +198,7 @@ export function clientRouter({ pool, sql }) {
     res.json(result.recordset[0]);
   });
 
-  
+
 
 
 
@@ -213,7 +213,7 @@ export function clientRouter({ pool, sql }) {
     res.json(result.recordset);
   });
 
-  
+
 
 
 
@@ -232,7 +232,7 @@ export function clientRouter({ pool, sql }) {
     res.json(result.recordset);
   });
 
-  
+
 
 
   router.post("/projects", async (req, res) => {
@@ -256,7 +256,7 @@ export function clientRouter({ pool, sql }) {
     res.status(201).json({ projectId: result.output.ProjectID });
   });
 
-  
+
 
 
 
@@ -288,7 +288,7 @@ export function clientRouter({ pool, sql }) {
         throw createError(404, "Only your own open projects can be edited.");
       }
 
-      
+
 
 
       await new sql.Request(transaction)
@@ -310,7 +310,7 @@ export function clientRouter({ pool, sql }) {
           WHERE ProjectID = @ProjectID;
         `);
 
-        
+
 
       await new sql.Request(transaction)
         .input("ProjectID", sql.Int, projectId)
@@ -486,7 +486,7 @@ export function clientRouter({ pool, sql }) {
 export function clientAuthRouter({ pool, sql }) {
   const router = express.Router();
 
-  
+
   router.post("/register", async (req, res) => {
     try {
       const body = req.body || {};
@@ -500,12 +500,12 @@ export function clientAuthRouter({ pool, sql }) {
       const contactNumber = typeof body.contactNumber === "string" ? body.contactNumber.trim() || null : null;
       const billingAddress = typeof body.billingAddress === "string" ? body.billingAddress.trim() || null : null;
 
-      
+
       const isNameValid = fullName.length > 0 && fullName.length <= 100;
       const isEmailValid = email.length > 0 && email.length <= 100;
       const isPasswordValid = password.length >= 8 && password.length <= 256;
       const isCountryValid = country.length > 0 && country.length <= 60;
-      
+
       const hashedPassword = await hashPassword(password);
 
 
@@ -515,7 +515,7 @@ export function clientAuthRouter({ pool, sql }) {
         });
       }
 
-      
+
       const existing = await pool.request()
         .input("Email", sql.VarChar(100), email)
         .query("SELECT ClientID FROM dbo.Clients WHERE Email = @Email;");
@@ -524,7 +524,7 @@ export function clientAuthRouter({ pool, sql }) {
         return res.status(409).json({ error: "An account with this email already exists." });
       }
 
-      
+
 
       const insertResult = await pool.request()
         .input("FullName", sql.VarChar(100), fullName)

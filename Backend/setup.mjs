@@ -1,4 +1,4 @@
-// Explicit local preview provisioning only. Never run against production data.
+﻿// Explicit local preview provisioning only. Never run against production data.
 import { readFile, writeFile, access } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -85,7 +85,7 @@ for (const account of accounts) {
     .input("Hash", sql.VarChar(255), hash);
   if (account.role === "Client")
     await request.query(`IF NOT EXISTS (SELECT 1 FROM dbo.Clients WHERE Email=@Email)
-    INSERT dbo.Clients(FullName,Email,Password,CompanyName,Country) VALUES('Nimal Jayasuriya',@Email,@Hash,'LankaData Labs · Preview','Sri Lanka')`);
+    INSERT dbo.Clients(FullName,Email,Password,CompanyName,Country) VALUES('Nimal Jayasuriya',@Email,@Hash,'LankaData Labs Â· Preview','Sri Lanka')`);
   if (account.role === "Freelancer")
     await request.query(`IF NOT EXISTS (SELECT 1 FROM dbo.Freelancers WHERE Email=@Email)
     INSERT dbo.Freelancers(FullName,Email,Password,Title,HourlyRate,Country) VALUES('Asha Perera',@Email,@Hash,'AI Engineer',48,'Sri Lanka')`);
@@ -99,9 +99,9 @@ BEGIN TRANSACTION;
 DECLARE @c INT=(SELECT ClientID FROM dbo.Clients WHERE Email='client@payments.example.test');
 DECLARE @f INT=(SELECT FreelancerID FROM dbo.Freelancers WHERE Email='freelancer@payments.example.test');
 DECLARE @p INT, @proposal INT, @assignment INT;
-IF NOT EXISTS (SELECT 1 FROM dbo.Projects WHERE ClientID=@c AND Title='Customer insights AI · Payment preview')
+IF NOT EXISTS (SELECT 1 FROM dbo.Projects WHERE ClientID=@c AND Title='Customer insights AI Â· Payment preview')
 BEGIN
-  INSERT dbo.Projects(ClientID,Title,Description,Budget,ProjectStatus) VALUES(@c,'Customer insights AI · Payment preview','Synthetic completed assignment for the Member 4 preview.',10000,'Open');
+  INSERT dbo.Projects(ClientID,Title,Description,Budget,ProjectStatus) VALUES(@c,'Customer insights AI Â· Payment preview','Synthetic completed assignment for the Member 4 preview.',10000,'Open');
   SET @p=SCOPE_IDENTITY();
   INSERT dbo.Proposals(ProjectID,FreelancerID,CoverLetter,BidAmount,EstimatedDays) VALUES(@p,@f,'Preview assignment proposal',10000,14);
   SET @proposal=SCOPE_IDENTITY();
@@ -111,27 +111,27 @@ BEGIN
   INSERT dbo.ProjectMilestones(AssignmentID,MilestoneTitle,Amount,DueDate,MilestoneStatus)
     VALUES(@assignment,'Model delivery',10000,CONVERT(DATE,GETDATE()),'Approved');
 END;
-IF NOT EXISTS (SELECT 1 FROM dbo.Projects WHERE ClientID=@c AND Title='Knowledge assistant · Payment preview')
+IF NOT EXISTS (SELECT 1 FROM dbo.Projects WHERE ClientID=@c AND Title='Knowledge assistant Â· Payment preview')
 BEGIN
-  INSERT dbo.Projects(ClientID,Title,Description,Budget,ProjectStatus) VALUES(@c,'Knowledge assistant · Payment preview','Synthetic ongoing assignment for the Member 4 preview.',5000,'Open');
+  INSERT dbo.Projects(ClientID,Title,Description,Budget,ProjectStatus) VALUES(@c,'Knowledge assistant Â· Payment preview','Synthetic ongoing assignment for the Member 4 preview.',5000,'Open');
   SET @p=SCOPE_IDENTITY();
   INSERT dbo.Proposals(ProjectID,FreelancerID,CoverLetter,BidAmount,EstimatedDays) VALUES(@p,@f,'Preview assignment proposal',5000,21);
   SET @proposal=SCOPE_IDENTITY();
   INSERT dbo.ProjectAssignments(ProjectID,ProposalID,FreelancerID,ClientID,AgreedPrice,ExpectedCompletionDate,AssignmentStatus)
     VALUES(@p,@proposal,@f,@c,5000,DATEADD(DAY,21,CONVERT(DATE,GETDATE())),'In Progress');
 END;
-IF NOT EXISTS (SELECT 1 FROM dbo.Projects WHERE ClientID=@c AND Title='Forecast validation · Payment preview')
+IF NOT EXISTS (SELECT 1 FROM dbo.Projects WHERE ClientID=@c AND Title='Forecast validation Â· Payment preview')
 BEGIN
-  INSERT dbo.Projects(ClientID,Title,Description,Budget,ProjectStatus) VALUES(@c,'Forecast validation · Payment preview','Synthetic completed assignment awaiting participant reviews.',2000,'Open');
+  INSERT dbo.Projects(ClientID,Title,Description,Budget,ProjectStatus) VALUES(@c,'Forecast validation Â· Payment preview','Synthetic completed assignment awaiting participant reviews.',2000,'Open');
   SET @p=SCOPE_IDENTITY();
   INSERT dbo.Proposals(ProjectID,FreelancerID,CoverLetter,BidAmount,EstimatedDays) VALUES(@p,@f,'Preview assignment proposal',2000,7);
   SET @proposal=SCOPE_IDENTITY();
   INSERT dbo.ProjectAssignments(ProjectID,ProposalID,FreelancerID,ClientID,AgreedPrice,ExpectedCompletionDate,AssignmentStatus)
     VALUES(@p,@proposal,@f,@c,2000,CONVERT(DATE,GETDATE()),'Completed');
 END;
-IF NOT EXISTS (SELECT 1 FROM dbo.Projects WHERE ClientID=@c AND Title='Search quality audit · Payment preview')
+IF NOT EXISTS (SELECT 1 FROM dbo.Projects WHERE ClientID=@c AND Title='Search quality audit Â· Payment preview')
 BEGIN
-  INSERT dbo.Projects(ClientID,Title,Description,Budget,ProjectStatus) VALUES(@c,'Search quality audit · Payment preview','Synthetic completed assignment reserved for hands-on review.',1500,'Open');
+  INSERT dbo.Projects(ClientID,Title,Description,Budget,ProjectStatus) VALUES(@c,'Search quality audit Â· Payment preview','Synthetic completed assignment reserved for hands-on review.',1500,'Open');
   SET @p=SCOPE_IDENTITY();
   INSERT dbo.Proposals(ProjectID,FreelancerID,CoverLetter,BidAmount,EstimatedDays) VALUES(@p,@f,'Preview assignment proposal',1500,7);
   SET @proposal=SCOPE_IDENTITY();
@@ -143,7 +143,7 @@ COMMIT;`);
 const assignmentResult = await pool.request()
   .query(`SELECT a.AssignmentID FROM dbo.ProjectAssignments a
  JOIN dbo.Projects p ON p.ProjectID=a.ProjectID JOIN dbo.Clients c ON c.ClientID=a.ClientID
- WHERE c.Email='client@payments.example.test' AND p.Title='Customer insights AI · Payment preview'`);
+ WHERE c.Email='client@payments.example.test' AND p.Title='Customer insights AI Â· Payment preview'`);
 for (const [key, amount, state] of [
   ["c54b2930-2ec7-49c7-a0ea-47c36c63a701", 1200, "Released"],
   ["c54b2930-2ec7-49c7-a0ea-47c36c63a702", 650, "Held in Escrow"],
