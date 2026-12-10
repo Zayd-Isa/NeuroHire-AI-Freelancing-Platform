@@ -3,14 +3,8 @@ Backend/.env
 Backend/.env.*
 !Backend/.env.example
 Backend/preview-accounts.txt
-Backend/admin-accounts.txt
 test-results/
 playwright-report/
 *.log
 ~$*.docx
 .~lock.*
-
-.vscode/
-.vs/
-Backend/test-db.mjs
-SQLQuery3.sql

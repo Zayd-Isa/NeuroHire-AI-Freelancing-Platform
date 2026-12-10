@@ -6,17 +6,10 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { sql, databaseConfig } from "./db.mjs";
 import { hashPassword, verifyPassword } from "./password.mjs";
-import { clientRouter, clientAuthRouter } from "./client-project-routes.mjs";
-import { createAdminRouter } from "./adminRoutes.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const port = Number(process.env.PORT || 3000);
 const origin = process.env.APP_ORIGIN || `http://127.0.0.1:${port}`;
-const allowedOrigins = new Set([origin]);
-if (origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`) {
-  allowedOrigins.add(`http://127.0.0.1:${port}`);
-  allowedOrigins.add(`http://localhost:${port}`);
-}
 const feeBps = Number(process.env.PLATFORM_FEE_BPS || 1000);
 if (!Number.isInteger(feeBps) || feeBps < 0 || feeBps > 9999)
   throw new Error("Invalid PLATFORM_FEE_BPS.");
@@ -55,10 +48,10 @@ app.use(
 );
 app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  if (!["GET", "HEAD"].includes(req.method) && !allowedOrigins.has(req.get("origin")))
+  if (!["GET", "HEAD"].includes(req.method) && req.get("origin") !== origin)
     return res
       .status(403)
-      .json({ error: "This request must come from the application origin." });
+      .json({ error: "This request must come from the payment workspace." });
   const raw = (req.headers.cookie || "")
     .split(";")
     .map((s) => s.trim())
@@ -93,29 +86,11 @@ app.post("/api/session", loginLimiter, async (req, res) => {
     return res
       .status(400)
       .json({ error: "Enter your role, email, and password." });
-  let result;
-  if (role === "Admin") {
-    try {
-      result = await pool
-        .request()
-        .input("Email", sql.VarChar(100), email.trim().toLowerCase())
-        .execute("dbo.usp_AdminLoginAccount");
-    } catch (err) {
-      const sqlErrNum = err.number ?? err.originalError?.info?.number;
-      if (sqlErrNum !== 2812) throw err;
-      result = await pool
-        .request()
-        .input("Role", sql.VarChar(20), role)
-        .input("Email", sql.VarChar(100), email.trim().toLowerCase())
-        .execute("dbo.usp_PaymentLoginAccount");
-    }
-  } else {
-    result = await pool
-      .request()
-      .input("Role", sql.VarChar(20), role)
-      .input("Email", sql.VarChar(100), email.trim().toLowerCase())
-      .execute("dbo.usp_PaymentLoginAccount");
-  }
+  const result = await pool
+    .request()
+    .input("Role", sql.VarChar(20), role)
+    .input("Email", sql.VarChar(100), email.trim().toLowerCase())
+    .execute("dbo.usp_PaymentLoginAccount");
   const account = result.recordset?.[0];
   const hash = account?.Password?.startsWith("scrypt$")
     ? account.Password
@@ -130,16 +105,13 @@ app.post("/api/session", loginLimiter, async (req, res) => {
   sessions.set(digest(raw), {
     id: account.AccountID,
     role,
-    adminRole: account.AdminRole || null,
     name: account.FullName,
     csrf: token(),
     expires: Date.now() + sessionAge,
   });
   res.setHeader("Set-Cookie", cookie(raw, sessionAge / 1000));
-  res.json({ role, adminRole: account.AdminRole || null });
+  res.json({ role });
 });
-// Public registration route (does not require an existing login session)
-app.use("/api/client", clientAuthRouter({ pool, sql }));
 
 app.use("/api", (req, res, next) => {
   if (!req.session)
@@ -153,424 +125,11 @@ app.use("/api", (req, res, next) => {
       .json({ error: "Your session token is invalid. Refresh the page." });
   next();
 });
-// Proposal Module: Get open projects for freelancers
-app.get("/api/proposals/projects", async (req, res, next) => {
-  try {
-    if (req.session.role !== "Freelancer") {
-      return res.status(403).json({
-        error: "Only freelancers can view available projects."
-      });
-    }
-
-    const result = await pool.request()
-      .input("FreelancerID", sql.Int, req.session.id)
-      .query(`
-        SELECT
-          p.ProjectID,
-          p.Title,
-          p.Description,
-          p.Scope,
-          p.Budget,
-          p.DurationWeeks,
-          p.DeadlineDate,
-          p.CreatedAt
-        FROM dbo.Projects p
-        WHERE p.ProjectStatus = 'Open'
-          AND NOT EXISTS (
-            SELECT 1
-            FROM dbo.Proposals pr
-            WHERE pr.ProjectID = p.ProjectID
-              AND pr.FreelancerID = @FreelancerID
-          )
-        ORDER BY p.CreatedAt DESC;
-      `);
-
-    res.json(result.recordset);
-
-  } catch (error) {
-    next(error);
-  }
-});
-// Proposal Module: Get my submitted proposals
-app.get("/api/proposals/my", async (req, res, next) => {
-  try {
-    if (req.session.role !== "Freelancer") {
-      return res.status(403).json({
-        error: "Only freelancers can view their proposals."
-      });
-    }
-
-    const result = await pool.request()
-      .input("FreelancerID", sql.Int, req.session.id)
-      .query(`
-        SELECT
-          pr.ProposalID,
-          pr.ProjectID,
-          p.Title AS ProjectTitle,
-          pr.CoverLetter,
-          pr.BidAmount,
-          pr.EstimatedDays,
-          pr.ProposalStatus,
-          pr.SubmittedAt
-        FROM dbo.Proposals pr
-        INNER JOIN dbo.Projects p
-          ON pr.ProjectID = p.ProjectID
-        WHERE pr.FreelancerID = @FreelancerID
-        ORDER BY pr.SubmittedAt DESC;
-      `);
-
-    res.json(result.recordset);
-
-  } catch (error) {
-    next(error);
-  }
-});
-// Proposal Module: Get proposals received by a client
-app.get("/api/proposals/received", async (req, res, next) => {
-  try {
-    if (req.session.role !== "Client") {
-      return res.status(403).json({
-        error: "Only clients can view received proposals."
-      });
-    }
-
-    const result = await pool.request()
-      .input("ClientID", sql.Int, req.session.id)
-      .query(`
-        SELECT
-          pr.ProposalID,
-          pr.ProjectID,
-          p.Title AS ProjectTitle,
-          pr.FreelancerID,
-          f.FullName AS FreelancerName,
-          pr.CoverLetter,
-          pr.BidAmount,
-          pr.EstimatedDays,
-          pr.ProposalStatus,
-          pr.SubmittedAt
-        FROM dbo.Proposals pr
-        INNER JOIN dbo.Projects p
-          ON pr.ProjectID = p.ProjectID
-        INNER JOIN dbo.Freelancers f
-          ON pr.FreelancerID = f.FreelancerID
-        WHERE p.ClientID = @ClientID
-        ORDER BY pr.SubmittedAt DESC;
-      `);
-
-    res.json(result.recordset);
-
-  } catch (error) {
-    next(error);
-  }
-});
-
-app.post("/api/proposals/:id/accept", async (req, res, next) => {
-  const transaction = new sql.Transaction(pool);
-
-  try {
-    if (req.session.role !== "Client") {
-      return res.status(403).json({
-        error: "Only clients can accept proposals."
-      });
-    }
-
-    const proposalId = Number(req.params.id);
-
-    if (!Number.isInteger(proposalId) || proposalId <= 0) {
-      return res.status(400).json({
-        error: "Invalid proposal ID."
-      });
-    }
-
-    await transaction.begin();
-
-    const checkResult = await transaction.request()
-      .input("ProposalID", sql.Int, proposalId)
-      .input("ClientID", sql.Int, req.session.id)
-      .query(`
-        SELECT
-          pr.ProposalID,
-          pr.ProjectID,
-          pr.FreelancerID,
-          pr.BidAmount,
-          pr.EstimatedDays
-        FROM dbo.Proposals pr WITH (UPDLOCK, HOLDLOCK)
-        INNER JOIN dbo.Projects p WITH (UPDLOCK, HOLDLOCK)
-          ON pr.ProjectID = p.ProjectID
-        WHERE pr.ProposalID = @ProposalID
-          AND p.ClientID = @ClientID
-          AND pr.ProposalStatus = 'Pending'
-          AND p.ProjectStatus = 'Open'
-          AND NOT EXISTS (
-            SELECT 1
-            FROM dbo.ProjectAssignments pa
-            WHERE pa.ProjectID = pr.ProjectID
-          );
-      `);
-
-    if (checkResult.recordset.length === 0) {
-      await transaction.rollback();
-
-      return res.status(409).json({
-        error: "Proposal is unavailable, already processed, or does not belong to your project."
-      });
-    }
-
-    const proposal = checkResult.recordset[0];
-
-    const insertResult = await transaction.request()
-      .input("ProjectID", sql.Int, proposal.ProjectID)
-      .input("ProposalID", sql.Int, proposal.ProposalID)
-      .input("FreelancerID", sql.Int, proposal.FreelancerID)
-      .input("ClientID", sql.Int, req.session.id)
-      .input("AgreedPrice", sql.Decimal(10, 2), proposal.BidAmount)
-      .input("EstimatedDays", sql.Int, proposal.EstimatedDays)
-      .query(`
-        DECLARE @NewAssignment TABLE (
-        AssignmentID INT
-    );
-
-    INSERT INTO dbo.ProjectAssignments (
-        ProjectID,
-        ProposalID,
-        FreelancerID,
-        ClientID,
-        AgreedPrice,
-        ExpectedCompletionDate
-    )
-    OUTPUT INSERTED.AssignmentID
-    INTO @NewAssignment (AssignmentID)
-    VALUES (
-        @ProjectID,
-        @ProposalID,
-        @FreelancerID,
-        @ClientID,
-        @AgreedPrice,
-        DATEADD(day, @EstimatedDays, CAST(GETDATE() AS date))
-    );
-
-    SELECT AssignmentID
-    FROM @NewAssignment;
-      `);
-
-    await transaction.commit();
-
-    res.status(201).json({
-      message: "Proposal accepted and assignment created successfully.",
-      assignmentId: insertResult.recordset[0].AssignmentID
-    });
-
-  } catch (error) {
-    if (transaction._aborted !== true) {
-      try {
-        await transaction.rollback();
-      } catch (rollbackError) {
-        // Transaction may already be rolled back.
-      }
-    }
-
-    next(error);
-  }
-});
-
-app.post("/api/proposals/:id/reject", async (req, res, next) => {
-  try {
-    if (req.session.role !== "Client") {
-      return res.status(403).json({
-        error: "Only clients can reject proposals."
-      });
-    }
-
-    const proposalId = Number(req.params.id);
-
-    if (!Number.isInteger(proposalId) || proposalId <= 0) {
-      return res.status(400).json({
-        error: "Invalid proposal ID."
-      });
-    }
-
-    const result = await pool.request()
-      .input("ProposalID", sql.Int, proposalId)
-      .input("ClientID", sql.Int, req.session.id)
-      .query(`
-        UPDATE pr
-        SET pr.ProposalStatus = 'Rejected'
-        FROM dbo.Proposals pr
-        INNER JOIN dbo.Projects p
-          ON pr.ProjectID = p.ProjectID
-        WHERE pr.ProposalID = @ProposalID
-          AND p.ClientID = @ClientID
-          AND pr.ProposalStatus = 'Pending'
-          AND p.ProjectStatus = 'Open'
-          AND NOT EXISTS (
-            SELECT 1
-            FROM dbo.ProjectAssignments pa
-            WHERE pa.ProjectID = pr.ProjectID
-          );
-
-        SELECT @@ROWCOUNT AS UpdatedRows;
-      `);
-
-    if (result.recordset[0].UpdatedRows === 0) {
-      return res.status(409).json({
-        error: "Proposal is unavailable, already processed, or does not belong to your project."
-      });
-    }
-
-    res.json({
-      message: "Proposal rejected successfully."
-    });
-
-  } catch (error) {
-    next(error);
-  }
-});
-
-app.get("/api/assignments", async (req, res, next) => {
-  try {
-    const role = req.session.role;
-    const userId = req.session.id;
-
-    if (role !== "Client" && role !== "Freelancer") {
-      return res.status(403).json({
-        error: "Only clients and freelancers can view assignments."
-      });
-    }
-
-    const request = pool.request()
-      .input("UserID", sql.Int, userId);
-
-    let ownershipCondition;
-
-    if (role === "Client") {
-      ownershipCondition = "pa.ClientID = @UserID";
-    } else {
-      ownershipCondition = "pa.FreelancerID = @UserID";
-    }
-
-    const result = await request.query(`
-      SELECT
-        pa.AssignmentID,
-        pa.ProjectID,
-        p.Title AS ProjectTitle,
-        pa.ProposalID,
-        pa.FreelancerID,
-        f.FullName AS FreelancerName,
-        pa.ClientID,
-        c.FullName AS ClientName,
-        pa.AgreedPrice,
-        pa.StartDate,
-        pa.ExpectedCompletionDate,
-        pa.ActualCompletionDate,
-        pa.AssignmentStatus
-      FROM dbo.ProjectAssignments pa
-      INNER JOIN dbo.Projects p
-        ON pa.ProjectID = p.ProjectID
-      INNER JOIN dbo.Freelancers f
-        ON pa.FreelancerID = f.FreelancerID
-      INNER JOIN dbo.Clients c
-        ON pa.ClientID = c.ClientID
-      WHERE ${ownershipCondition}
-      ORDER BY pa.StartDate DESC;
-    `);
-
-    res.json(result.recordset);
-
-  } catch (error) {
-    next(error);
-  }
-});
-
-
-// Proposal Module: Submit a proposal
-app.post("/api/proposals", async (req, res, next) => {
-  try {
-    const { projectId, coverLetter, bidAmount, estimatedDays } = req.body;
-    if (req.session.role !== "Freelancer") {
-  return res.status(403).json({
-    error: "Only freelancers can submit proposals."
-  });
-}
-
-// Validate project ID
-if (!Number.isInteger(Number(projectId)) || Number(projectId) <= 0) {
-  return res.status(400).json({
-    error: "Invalid project ID."
-  });
-}
-
-// Validate cover letter
-if (
-  typeof coverLetter !== "string" ||
-  coverLetter.trim().length < 20
-) {
-  return res.status(400).json({
-    error: "Cover letter must contain at least 20 characters."
-  });
-}
-
-// Validate bid amount
-if (
-  !Number.isFinite(Number(bidAmount)) ||
-  Number(bidAmount) <= 0
-) {
-  return res.status(400).json({
-    error: "Bid amount must be greater than zero."
-  });
-}
-
-// Validate estimated days
-if (!Number.isInteger(Number(estimatedDays)) || Number(estimatedDays) <= 0) {
-  return res.status(400).json({
-    error: "Estimated days must be a positive whole number."
-  });
-}
-const projectResult = await pool.request()
-  .input("ProjectID", sql.Int, Number(projectId))
-  .query(`
-    SELECT ProjectID
-    FROM dbo.Projects
-    WHERE ProjectID = @ProjectID
-      AND ProjectStatus = 'Open';
-  `);
-
-if (projectResult.recordset.length === 0) {
-  return res.status(404).json({
-    error: "Project not found or is no longer open."
-  });
-}
-// Insert the proposal into the database
-const insertResult = await pool.request()
-  .input("ProjectID", sql.Int, Number(projectId))
-  .input("FreelancerID", sql.Int, req.session.id)
-  .input("CoverLetter", sql.VarChar(sql.MAX), coverLetter.trim())
-  .input("BidAmount", sql.Decimal(10, 2), Number(bidAmount))
-  .input("EstimatedDays", sql.Int, Number(estimatedDays))
-  .query(`
-    INSERT INTO dbo.Proposals
-      (ProjectID, FreelancerID, CoverLetter, BidAmount, EstimatedDays)
-    OUTPUT INSERTED.ProposalID
-    VALUES
-      (@ProjectID, @FreelancerID, @CoverLetter, @BidAmount, @EstimatedDays);
-  `);
-
-const proposalId = insertResult.recordset[0].ProposalID;
-
-// Send success response
-res.status(201).json({
-  message: "Proposal submitted successfully.",
-  proposalId
-});
-  } catch (error) {
-    next(error);
-  }
-});
 app.get("/api/session", (req, res) => {
-  const { id, role, adminRole, name, csrf } = req.session;
+  const { id, role, name, csrf } = req.session;
   res.json({
     id,
     role,
-    ...(adminRole ? { adminRole } : {}),
     name,
     csrf,
     feeBps,
@@ -595,9 +154,6 @@ const validID = (value) =>
   Number(value) > 0 &&
   Number(value) <= 2147483647;
 const fail = (status, message) => Object.assign(new Error(message), { status });
-
-// Protected workspace routes (requires logged-in Client session & CSRF token)
-app.use("/api/client", clientRouter({ pool, sql }));
 
 app.get("/api/workspace", async (req, res) => {
   const result = await scoped(req.session).query(`
@@ -741,8 +297,6 @@ app.post("/api/reviews", async (req, res) => {
   res.status(201).json({ created: true });
 });
 
-app.use("/api/admin", createAdminRouter(pool));
-
 app.use("/api", (req, res) =>
   res.status(404).json({ error: "Endpoint not found." }),
 );
@@ -766,7 +320,7 @@ app.use((err, req, res, next) => {
     err.status && err.status < 500
       ? err.message
       : "The request could not be completed. Please try again.";
-  if (number >= 51300 && number <= 51599) {
+  if (number >= 51300 && number <= 51499) {
     status = 409;
     message = err.message;
   }
@@ -784,7 +338,7 @@ app.use((err, req, res, next) => {
 });
 
 const server = app.listen(port, process.env.HOST || "127.0.0.1", () =>
-  console.log(`Payment workspace: ${origin}/Application/index.html`),
+  console.log(`Payment workspace: ${origin}/Application/payments/`),
 );
 async function close() {
   server.close();
