@@ -38,7 +38,7 @@ We built it as a team using GitHub for version control, HTML, CSS and JavaScript
 | Client and project module | ✅ Done |
 | Proposal and assignment module | ✅ Done |
 | Payment and review module | ✅ Done |
-| Administration module | 🔄 In progress – the dashboard scripts and styling are in, but they still need to be linked to the admin pages and the backend |
+| Administration module | ✅ Done |
 
 ---
 
@@ -96,7 +96,7 @@ NeuroHire-AI-Freelancing-Platform/
 │   ├── client/             (login, projects)
 │   ├── proposals/          (proposals and assignments)
 │   ├── payments/           (payments and reviews)
-│   └── admin/              (admin dashboard and sign-in, in progress)
+│   └── admin/              (admin dashboard and sign-in)
 │
 ├── Backend/
 │   ├── server.mjs          (Express server and API)
@@ -124,7 +124,7 @@ NeuroHire-AI-Freelancing-Platform/
 | Client | Client login, posting and managing projects |
 | Proposals | Sending, reviewing, accepting and rejecting proposals; assignments |
 | Payments | Payment history, payment status and reviews |
-| Admin | Admin sign-in, transactions, disputes, skills, assignments and reports (in progress) |
+| Admin | Admin sign-in, transactions, disputes, skills, assignments and reports |
 
 ---
 
@@ -222,14 +222,14 @@ After pushing, open a pull request on GitHub with `main` as the base branch.
 - [x] Proposal and assignment module.
 - [x] Payment and review module.
 - [x] Admin dashboard scripts and styling.
-- [ ] Connect the admin pages to the backend.
+- [x] Connect the admin pages to the backend.
 - [x] Connect the frontend to the database through the backend.
 
 ### Testing and submission
 
-- [ ] Final testing of all user workflows.
-- [ ] Database screenshots and evidence for the coursework.
-- [ ] Final submission.
+- [x] Final testing of all user workflows.
+- [x] Database screenshots and evidence for the coursework.
+- [x] Final submission.
 
 ---
 
