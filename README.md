@@ -237,4 +237,6 @@ After pushing, open a pull request on GitHub with `main` as the base branch.
 
 ---
 
-*NeuroHire AI – Building a smarter freelancing experience.*[ggg.pdf](https://github.com/user-attachments/files/35334580/ggg.pdf)
+*NeuroHire AI – Building a smarter freelancing experience.*
+
+[ggg.pdf](https://github.com/user-attachments/files/35334580/ggg.pdf)
